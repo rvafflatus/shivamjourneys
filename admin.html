@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Invoicing & Accounting | Shivam Journeys, India</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
+        .chart-wrap { position: relative; height: 300px; }
+        @media (max-width: 640px) { .chart-wrap { height: 250px; } }
         @media print {
             body * { visibility: hidden; }
             #invoice-printable, #invoice-printable * { visibility: visible; }
@@ -15,22 +18,81 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen p-4 sm:p-8">
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
 
-    <div class="max-w-6xl mx-auto space-y-8">
-        
-        <!-- Header Controls -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 no-print">
-            <div>
-                <h1 class="text-2xl font-extrabold text-slate-900">Shivam Journeys, India Admin Panel</h1>
-                <p class="text-slate-500 text-sm">GST Invoicing connected live with Google Sheets.</p>
+    <div class="min-h-screen lg:flex">
+        <aside id="admin-sidebar" class="no-print bg-slate-900 text-slate-300 w-full lg:w-64 lg:min-h-screen lg:shrink-0">
+            <div class="flex items-center justify-between px-5 py-5 border-b border-slate-700">
+                <div>
+                    <p class="text-white font-extrabold tracking-wide">SHIVAM JOURNEYS</p>
+                    <p class="text-xs text-slate-400 mt-1">Executive ERP · India</p>
+                </div>
+                <button type="button" class="lg:hidden text-slate-300 px-2 py-1" aria-label="Toggle navigation" onclick="document.getElementById('sidebar-nav').classList.toggle('hidden')"><i class="fa-solid fa-bars"></i></button>
             </div>
-            <div class="flex items-center gap-3">
-                <button onclick="switchTab('generator')" id="btn-generator" class="bg-emerald-600 text-white px-4 py-2 rounded-xl font-semibold text-sm shadow">Create Invoice</button>
-                <button onclick="switchTab('settings')" id="btn-settings" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-4 py-2 rounded-xl font-semibold text-sm transition-colors">Manage Services</button>
-                <a href="index.html" class="bg-slate-800 text-white px-4 py-2 rounded-xl font-semibold text-sm">Back to Site</a>
-            </div>
-        </div>
+            <nav id="sidebar-nav" class="hidden lg:block p-3 space-y-1">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold"><i class="fa-solid fa-chart-pie w-6"></i>Dashboard</button>
+                <button onclick="switchTab('reports')" id="nav-reports" class="nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold"><i class="fa-solid fa-file-invoice-dollar w-6"></i>Reports &amp; Ledger</button>
+                <button onclick="switchTab('generator')" id="nav-generator" class="nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold"><i class="fa-solid fa-file-circle-plus w-6"></i>Create Invoice</button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold"><i class="fa-solid fa-list-check w-6"></i>Manage Services</button>
+            </nav>
+            <div class="hidden lg:block px-5 py-5 mt-auto text-xs text-slate-500">Live reporting connected to Google Sheets</div>
+        </aside>
+
+        <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+            <header class="no-print bg-white rounded-2xl shadow-sm px-5 py-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.18em] font-bold text-emerald-700">Shivam Journeys, India</p>
+                    <h1 id="page-title" class="text-2xl font-extrabold text-slate-900 mt-1">Dashboard</h1>
+                    <p class="text-slate-500 text-sm">Executive finance and GST reporting portal</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="data-updated" class="text-xs text-slate-400 mr-1"></span>
+                    <button onclick="refreshLiveData()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm"><i class="fa-solid fa-rotate mr-2"></i>Refresh Live Data</button>
+                    <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm"><i class="fa-solid fa-arrow-left mr-2"></i>Back to Website</a>
+                </div>
+            </header>
+
+            <section id="tab-dashboard" class="space-y-6 no-print">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200"><div class="flex justify-between"><p class="text-sm font-semibold text-slate-500">Total Revenue</p><span class="text-emerald-700 bg-emerald-50 rounded-lg px-2 py-1"><i class="fa-solid fa-indian-rupee-sign"></i></span></div><p id="kpi-revenue" class="text-2xl font-extrabold text-slate-900 mt-3">₹0.00</p><p class="text-xs text-slate-400 mt-1">Across recorded invoices</p></article>
+                    <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200"><div class="flex justify-between"><p class="text-sm font-semibold text-slate-500">Invoices Generated</p><span class="text-blue-700 bg-blue-50 rounded-lg px-2 py-1"><i class="fa-solid fa-receipt"></i></span></div><p id="kpi-invoices" class="text-2xl font-extrabold text-slate-900 mt-3">0</p><p class="text-xs text-slate-400 mt-1">Historical invoice records</p></article>
+                    <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200"><div class="flex justify-between"><p class="text-sm font-semibold text-slate-500">Total GST Collected</p><span class="text-amber-700 bg-amber-50 rounded-lg px-2 py-1"><i class="fa-solid fa-percent"></i></span></div><p id="kpi-gst" class="text-2xl font-extrabold text-slate-900 mt-3">₹0.00</p><p class="text-xs text-slate-400 mt-1">CGST + SGST + IGST</p></article>
+                    <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200"><div class="flex justify-between"><p class="text-sm font-semibold text-slate-500">Intra / Inter-state</p><span class="text-violet-700 bg-violet-50 rounded-lg px-2 py-1"><i class="fa-solid fa-arrows-left-right"></i></span></div><p class="text-2xl font-extrabold text-slate-900 mt-3"><span id="kpi-intra">0</span><span class="text-slate-300 mx-2">/</span><span id="kpi-inter">0</span></p><p class="text-xs text-slate-400 mt-1">Rajasthan / Other states</p></article>
+                </div>
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <article class="xl:col-span-2 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                        <div class="mb-4"><h2 class="font-bold text-slate-900">Monthly Revenue &amp; Tax Trend</h2><p class="text-xs text-slate-500 mt-1">Revenue and GST totals by invoice month</p></div>
+                        <div class="chart-wrap"><canvas id="monthly-chart"></canvas></div>
+                    </article>
+                    <article class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                        <div class="mb-4"><h2 class="font-bold text-slate-900">GST Split Breakdown</h2><p class="text-xs text-slate-500 mt-1">Collected tax by GST component</p></div>
+                        <div class="chart-wrap"><canvas id="gst-chart"></canvas></div>
+                    </article>
+                </div>
+                <article class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                    <div class="mb-4"><h2 class="font-bold text-slate-900">Invoice Category Breakdown</h2><p class="text-xs text-slate-500 mt-1">Recorded invoice mix by category</p></div>
+                    <div class="chart-wrap"><canvas id="category-chart"></canvas></div>
+                </article>
+            </section>
+
+            <section id="tab-reports" class="hidden bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div><h2 class="text-xl font-bold text-slate-900">Reports &amp; Ledger</h2><p class="text-sm text-slate-500">Search and filter historical invoices from Google Sheets.</p></div>
+                    <button onclick="exportFilteredCsv()" class="bg-slate-900 hover:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold"><i class="fa-solid fa-download mr-2"></i>Export to CSV</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input id="ledger-search" oninput="renderInvoiceTable()" type="search" placeholder="Search client or invoice no." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+                    <select id="ledger-type" onchange="renderInvoiceTable()" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"><option value="">All invoice types</option><option value="customer">Customer Tax Invoice</option><option value="b2b">B2B Tax Invoice</option><option value="commission">B2B Commission Invoice</option></select>
+                    <select id="ledger-state" onchange="renderInvoiceTable()" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"><option value="">All states</option><option value="Rajasthan">Rajasthan</option><option value="other">Other states</option></select>
+                </div>
+                <p id="ledger-count" class="text-xs text-slate-500"></p>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full min-w-[850px] text-sm text-left">
+                        <thead class="bg-slate-900 text-white"><tr><th class="px-4 py-3">Invoice No.</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Client</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">State</th><th class="px-4 py-3 text-right">Revenue</th><th class="px-4 py-3 text-right">GST</th></tr></thead>
+                        <tbody id="invoice-table-body" class="divide-y divide-slate-100"><tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Loading invoices…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
 
         <!-- TAB 1: SERVICE SETTINGS -->
         <div id="tab-settings" class="hidden bg-white p-6 sm:p-8 rounded-2xl shadow-sm space-y-6 no-print">
@@ -64,7 +126,7 @@
         </div>
 
         <!-- TAB 2: INVOICE GENERATOR -->
-        <div id="tab-generator" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div id="tab-generator" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
             
             <div class="bg-white p-6 rounded-2xl shadow-sm space-y-6 no-print lg:col-span-1">
                 <h2 class="text-lg font-bold text-slate-900 border-b pb-3">Invoice Builder</h2>
@@ -208,10 +270,9 @@
                         </div>
                         <div class="text-right flex flex-col items-end">
                             <p class="font-bold text-slate-900 mb-2">For, SHIVAM JOURNEYS INDIA</p>
-                            <!-- Professional Blend Mode Container -->
-                            <div class="relative inline-block my-1" style="width: 150px; height: 75px;">
-                                <img src="seal.png" alt="Company Seal" class="w-24 h-24 object-contain absolute top-0 left-0 opacity-70 pointer-events-none" style="mix-blend-mode: multiply;">
-                                <img src="Sign.png" alt="Authorized Signature" class="w-32 h-16 object-contain absolute top-1 left-4 z-10" style="mix-blend-mode: multiply;">
+                            <div class="inline-flex items-center justify-end gap-2 my-1" style="width: 230px; height: 85px;">
+                                <img src="seal.png" alt="Company Seal" class="w-20 h-20 object-contain opacity-70 pointer-events-none" style="mix-blend-mode: multiply;">
+                                <img src="Sign.png" alt="Authorized Signature" class="w-32 h-16 object-contain" style="mix-blend-mode: multiply;">
                             </div>
                             <p class="border-t border-slate-300 pt-1 inline-block mt-2">Authorized Signatory</p>
                         </div>
@@ -222,6 +283,7 @@
 
         </div>
 
+        </main>
     </div>
 
     <script>
@@ -235,11 +297,17 @@
         let totalCgstVal = 0;
         let totalSgstVal = 0;
         let totalIgstVal = 0;
+        let invoices = [];
+        let monthlyChart;
+        let gstChart;
+        let categoryChart;
 
         async function fetchServices() {
             try {
-                let response = await fetch(SCRIPT_URL);
+                let response = await fetch(SCRIPT_URL, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`Services request failed (${response.status})`);
                 services = await response.json();
+                if (!Array.isArray(services)) throw new Error('Services response is not a list');
                 renderServicesList();
                 renderLineItemsForm();
                 updatePreview();
@@ -249,16 +317,250 @@
             }
         }
 
+        function normalizedKey(value) {
+            return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function readInvoiceField(row, aliases, headers) {
+            const keys = Object.keys(row || {});
+            for (const alias of aliases) {
+                const match = keys.find(key => normalizedKey(key) === normalizedKey(alias));
+                if (match !== undefined) return row[match];
+                if (headers && headers[normalizedKey(alias)] !== undefined) {
+                    return row[headers[normalizedKey(alias)]];
+                }
+            }
+            return '';
+        }
+
+        function parseAmount(value) {
+            if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+            const parsed = Number(String(value || '').replace(/[₹,\s]/g, ''));
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function normalizeInvoiceDate(value) {
+            const raw = String(value || '');
+            if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+            const date = new Date(raw);
+            if (Number.isNaN(date.getTime())) return raw;
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(date);
+            const dateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+            return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+        }
+
+        function normalizeInvoiceRows(data) {
+            let rows = Array.isArray(data) ? data : (data && (data.invoices || data.data || data.rows));
+            if (!Array.isArray(rows)) throw new Error('Invoice response does not contain a row list');
+            let headers = {};
+            if (Array.isArray(data.headers)) {
+                data.headers.forEach((header, index) => { headers[normalizedKey(header)] = index; });
+            }
+            if (Array.isArray(data.headers) && rows.length && Array.isArray(rows[0])) {
+                rows = rows.map(values => Object.fromEntries(data.headers.map((header, index) => [normalizedKey(header), values[index]])));
+            } else if (rows.length && Array.isArray(rows[0])) {
+                const table = rows;
+                const columns = table[0].map(normalizedKey);
+                headers = {};
+                columns.forEach((header, index) => { headers[header] = index; });
+                rows = table.slice(1).map(values => Object.fromEntries(columns.map((header, index) => [header, values[index]])));
+            }
+
+            return rows.filter(row => row && typeof row === 'object').map(row => {
+                const cgst = parseAmount(readInvoiceField(row, ['totalCgst', 'Total CGST'], headers));
+                const sgst = parseAmount(readInvoiceField(row, ['totalSgst', 'Total SGST'], headers));
+                const igst = parseAmount(readInvoiceField(row, ['totalIgst', 'Total IGST'], headers));
+                return {
+                    invNo: String(readInvoiceField(row, ['invNo', 'invoiceNo', 'Invoice No', 'invoiceNumber'], headers) || ''),
+                    date: normalizeInvoiceDate(readInvoiceField(row, ['date', 'Invoice Date'], headers)),
+                    type: String(readInvoiceField(row, ['type', 'invoiceType', 'Invoice Type'], headers) || ''),
+                    customerState: String(readInvoiceField(row, ['customerState', 'state', 'Customer State'], headers) || ''),
+                    client: String(readInvoiceField(row, ['client', 'clientName', 'customer', 'Client'], headers) || ''),
+                    totalAmount: parseAmount(readInvoiceField(row, ['totalAmount', 'Total Amount', 'amount'], headers)),
+                    totalCgst: cgst,
+                    totalSgst: sgst,
+                    totalIgst: igst,
+                    totalGst: cgst + sgst + igst
+                };
+            }).filter(invoice => invoice.invNo || invoice.client || invoice.totalAmount || invoice.date);
+        }
+
+        async function fetchInvoices() {
+            const response = await fetch(`${SCRIPT_URL}?action=getInvoices`, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`Invoice request failed (${response.status})`);
+            invoices = normalizeInvoiceRows(await response.json());
+            renderDashboard();
+            renderInvoiceTable();
+            document.getElementById('data-updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+        }
+
+        async function refreshLiveData() {
+            await Promise.all([fetchServices(), fetchInvoices().catch(error => {
+                console.error('Error loading historical invoices:', error);
+                document.getElementById('invoice-table-body').innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-rose-600">Unable to load invoices. Check the Apps Script getInvoices action.</td></tr>';
+            })]);
+        }
+
         function init() {
             document.getElementById('inv-date').valueAsDate = new Date();
+            fetchInvoices().catch(error => {
+                console.error('Error loading historical invoices:', error);
+                document.getElementById('invoice-table-body').innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-rose-600">Unable to load invoices. Check the Apps Script getInvoices action.</td></tr>';
+            });
             fetchServices();
+            switchTab('dashboard');
         }
 
         function switchTab(tab) {
-            document.getElementById('tab-generator').classList.toggle('hidden', tab !== 'generator');
-            document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
-            document.getElementById('btn-generator').className = tab === 'generator' ? 'bg-emerald-600 text-white px-4 py-2 rounded-xl font-semibold text-sm shadow' : 'bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold text-sm';
-            document.getElementById('btn-settings').className = tab === 'settings' ? 'bg-emerald-600 text-white px-4 py-2 rounded-xl font-semibold text-sm shadow' : 'bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold text-sm';
+            const tabs = ['dashboard', 'reports', 'generator', 'settings'];
+            const titles = { dashboard: 'Dashboard', reports: 'Reports & Ledger', generator: 'Create Invoice', settings: 'Manage Services' };
+            tabs.forEach(name => {
+                document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== tab);
+                document.getElementById(`nav-${name}`).className = `nav-link w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${name === tab ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`;
+            });
+            document.getElementById('page-title').textContent = titles[tab];
+            document.getElementById('sidebar-nav').classList.add('hidden');
+            if (window.innerWidth >= 1024) document.getElementById('sidebar-nav').classList.remove('hidden');
+            if (tab === 'dashboard') renderDashboard();
+        }
+
+        function formatRupees(value) {
+            return '₹' + Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function invoiceTypeKey(value) {
+            const type = normalizedKey(value);
+            if (type.includes('commission')) return 'commission';
+            if (type === 'b2b' || type.includes('b2btax')) return 'b2b';
+            if (type === 'customer' || type.includes('customertax')) return 'customer';
+            return type;
+        }
+
+        function renderDashboard() {
+            const totalRevenue = invoices.reduce((sum, invoice) => sum + invoice.totalAmount, 0);
+            const totalGst = invoices.reduce((sum, invoice) => sum + invoice.totalGst, 0);
+            const intra = invoices.filter(invoice => normalizedKey(invoice.customerState) === 'rajasthan').length;
+            document.getElementById('kpi-revenue').textContent = formatRupees(totalRevenue);
+            document.getElementById('kpi-invoices').textContent = invoices.length.toLocaleString('en-IN');
+            document.getElementById('kpi-gst').textContent = formatRupees(totalGst);
+            document.getElementById('kpi-intra').textContent = intra.toLocaleString('en-IN');
+            document.getElementById('kpi-inter').textContent = (invoices.length - intra).toLocaleString('en-IN');
+
+            if (!window.Chart) {
+                console.error('Chart.js is unavailable; dashboard charts could not be rendered.');
+                return;
+            }
+            const monthly = new Map();
+            invoices.forEach(invoice => {
+                const match = invoice.date.match(/^(\d{4})-(\d{2})-\d{2}$/);
+                if (!match) return;
+                const key = `${match[1]}-${match[2]}`;
+                const entry = monthly.get(key) || { revenue: 0, tax: 0 };
+                entry.revenue += invoice.totalAmount;
+                entry.tax += invoice.totalGst;
+                monthly.set(key, entry);
+            });
+            const monthKeys = Array.from(monthly.keys()).sort();
+            const categories = { customer: 0, b2b: 0, commission: 0 };
+            invoices.forEach(invoice => {
+                const type = invoiceTypeKey(invoice.type);
+                if (Object.prototype.hasOwnProperty.call(categories, type)) categories[type]++;
+            });
+
+            if (monthlyChart) monthlyChart.destroy();
+            monthlyChart = new Chart(document.getElementById('monthly-chart'), {
+                data: {
+                    labels: monthKeys.map(key => {
+                        const [year, month] = key.split('-');
+                        return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+                    }),
+                    datasets: [
+                        { type: 'bar', label: 'Revenue', data: monthKeys.map(key => monthly.get(key).revenue), backgroundColor: '#10b981', borderRadius: 5, yAxisID: 'y' },
+                        { type: 'line', label: 'GST', data: monthKeys.map(key => monthly.get(key).tax), borderColor: '#f59e0b', backgroundColor: '#f59e0b', tension: 0.3, yAxisID: 'y' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: { y: { beginAtZero: true, ticks: { callback: value => '₹' + Number(value).toLocaleString('en-IN') } } },
+                    plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatRupees(context.raw)}` } } }
+                }
+            });
+            if (gstChart) gstChart.destroy();
+            gstChart = new Chart(document.getElementById('gst-chart'), {
+                type: 'doughnut',
+                data: { labels: ['CGST', 'SGST', 'IGST'], datasets: [{ data: [
+                    invoices.reduce((sum, invoice) => sum + invoice.totalCgst, 0),
+                    invoices.reduce((sum, invoice) => sum + invoice.totalSgst, 0),
+                    invoices.reduce((sum, invoice) => sum + invoice.totalIgst, 0)
+                ], backgroundColor: ['#10b981', '#34d399', '#0f766e'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: context => `${context.label}: ${formatRupees(context.raw)}` } } } }
+            });
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(document.getElementById('category-chart'), {
+                type: 'bar',
+                data: { labels: ['Customer Tax Invoices', 'B2B Tax Invoices', 'B2B Commission Invoices'], datasets: [{ label: 'Invoices', data: [categories.customer, categories.b2b, categories.commission], backgroundColor: ['#10b981', '#0f766e', '#34d399'], borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function filteredInvoices() {
+            const search = document.getElementById('ledger-search').value.trim().toLowerCase();
+            const type = document.getElementById('ledger-type').value;
+            const state = document.getElementById('ledger-state').value;
+            return invoices.filter(invoice => {
+                const matchesSearch = !search || `${invoice.client} ${invoice.invNo}`.toLowerCase().includes(search);
+                const matchesType = !type || invoiceTypeKey(invoice.type) === type;
+                const isRajasthan = normalizedKey(invoice.customerState) === 'rajasthan';
+                const matchesState = !state || (state === 'Rajasthan' ? isRajasthan : !isRajasthan);
+                return matchesSearch && matchesType && matchesState;
+            });
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+        }
+
+        function renderInvoiceTable() {
+            const rows = filteredInvoices();
+            document.getElementById('ledger-count').textContent = `Showing ${rows.length} of ${invoices.length} invoices`;
+            const tbody = document.getElementById('invoice-table-body');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">${invoices.length ? 'No invoices match the selected filters.' : 'No historical invoices found.'}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(invoice => `<tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(invoice.invNo || '—')}</td>
+                <td class="px-4 py-3 text-slate-600">${escapeHtml(invoice.date || '—')}</td>
+                <td class="px-4 py-3">${escapeHtml(invoice.client || '—')}</td>
+                <td class="px-4 py-3 text-slate-600">${escapeHtml(invoice.type || '—')}</td>
+                <td class="px-4 py-3 text-slate-600">${escapeHtml(invoice.customerState || '—')}</td>
+                <td class="px-4 py-3 text-right font-medium">${formatRupees(invoice.totalAmount)}</td>
+                <td class="px-4 py-3 text-right text-slate-600">${formatRupees(invoice.totalGst)}</td>
+            </tr>`).join('');
+        }
+
+        function exportFilteredCsv() {
+            const columns = ['Invoice No.', 'Date', 'Client', 'Type', 'State', 'Total Amount', 'Total CGST', 'Total SGST', 'Total IGST'];
+            const rows = filteredInvoices().map(invoice => [invoice.invNo, invoice.date, invoice.client, invoice.type, invoice.customerState, invoice.totalAmount, invoice.totalCgst, invoice.totalSgst, invoice.totalIgst]);
+            const csvCell = value => {
+                let safe = String(value == null ? '' : value);
+                if (/^\s*[=+\-@]/.test(safe) || /^[\t\r]/.test(safe)) safe = `'${safe}`;
+                return `"${safe.replace(/"/g, '""')}"`;
+            };
+            const csv = [columns, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+            const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'shivam-journeys-invoice-ledger.csv';
+            link.click();
+            URL.revokeObjectURL(url);
         }
 
         function renderLineItemsForm() {
