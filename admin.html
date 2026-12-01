@@ -20,6 +20,24 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
 
+    <section id="accounting-login" class="min-h-screen flex items-center justify-center px-4 py-10">
+        <form onsubmit="handleAccountingLogin(event)" class="w-full max-w-sm bg-white rounded-2xl shadow-lg border border-slate-200 p-7 space-y-5">
+            <div class="text-center">
+                <p class="text-sm font-extrabold tracking-wide text-emerald-700">SHIVAM JOURNEYS</p>
+                <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Accounting Login</h1>
+                <p class="text-sm text-slate-500 mt-1">Enter your PIN to continue.</p>
+            </div>
+            <div>
+                <label for="accounting-pin" class="block text-xs font-semibold text-slate-500 uppercase mb-1">PIN</label>
+                <input id="accounting-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-center text-lg tracking-[0.4em]">
+            </div>
+            <p id="accounting-login-status" class="hidden text-sm text-rose-700 text-center" role="status" aria-live="polite"></p>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm">Login</button>
+            <a href="index.html" class="block text-center text-sm text-slate-500 hover:text-slate-800">Back to Website</a>
+        </form>
+    </section>
+
+    <div id="accounting-app" class="hidden">
     <div class="min-h-screen lg:flex">
         <aside id="admin-sidebar" class="no-print bg-slate-900 text-slate-300 w-full lg:w-64 lg:min-h-screen lg:shrink-0">
             <div class="flex items-center justify-between px-5 py-5 border-b border-slate-700">
@@ -88,10 +106,11 @@
                 <p id="ledger-count" class="text-xs text-slate-500"></p>
                 <div class="overflow-x-auto border border-slate-200 rounded-xl">
                     <table class="w-full min-w-[850px] text-sm text-left">
-                        <thead class="bg-slate-900 text-white"><tr><th class="px-4 py-3">Invoice No.</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Client</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">State</th><th class="px-4 py-3 text-right">Revenue</th><th class="px-4 py-3 text-right">GST</th></tr></thead>
-                        <tbody id="invoice-table-body" class="divide-y divide-slate-100"><tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Loading invoices…</td></tr></tbody>
+                        <thead class="bg-slate-900 text-white"><tr><th class="px-4 py-3">Invoice No.</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Client</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">State</th><th class="px-4 py-3 text-right">Revenue</th><th class="px-4 py-3 text-right">GST</th><th class="px-4 py-3">Actions</th></tr></thead>
+                        <tbody id="invoice-table-body" class="divide-y divide-slate-100"><tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Loading invoices…</td></tr></tbody>
                     </table>
                 </div>
+                <p id="ledger-status" class="hidden text-sm" role="status" aria-live="polite"></p>
             </section>
 
         <!-- TAB 1: SERVICE SETTINGS -->
@@ -198,9 +217,11 @@
                     <input type="number" id="inv-received" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm" oninput="updatePreview()">
                 </div>
 
-                <button onclick="saveAndPrintInvoice()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> Save to Sheet & Print PDF
+                <p id="invoice-form-status" class="hidden text-sm" role="status" aria-live="polite"></p>
+                <button id="invoice-save-button" onclick="saveAndPrintInvoice()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Save to Sheet &amp; Print PDF
                 </button>
+                <button id="cancel-edit-button" type="button" onclick="cancelInvoiceEdit()" class="hidden w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2.5 rounded-xl text-sm">Cancel Edit</button>
             </div>
 
             <!-- Preview Panel -->
@@ -271,7 +292,7 @@
                         <div class="text-right flex flex-col items-end">
                             <p class="font-bold text-slate-900 mb-2">For, SHIVAM JOURNEYS INDIA</p>
                             <div class="inline-flex items-center justify-end gap-2 my-1" style="width: 230px; height: 85px;">
-                                <img src="seal.png" alt="Company Seal" class="w-20 h-20 object-contain opacity-70 pointer-events-none" style="mix-blend-mode: multiply;">
+                                <img src="Seal.png" alt="Company Seal" class="w-20 h-20 object-contain opacity-70 pointer-events-none" style="mix-blend-mode: multiply;">
                                 <img src="Sign.png" alt="Authorized Signature" class="w-32 h-16 object-contain" style="mix-blend-mode: multiply;">
                             </div>
                             <p class="border-t border-slate-300 pt-1 inline-block mt-2">Authorized Signatory</p>
@@ -285,9 +306,11 @@
 
         </main>
     </div>
+    </div>
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDaS-4CWHPhZIOKZC5NpqLqeSVJpcRpRlNDi4PSn8rOW8CI8clN4ho0UZqBh9GFHf_/exec";
+        const ACCOUNTING_PIN = '1010';
 
         let services = [];
         let lineItems = [
@@ -298,6 +321,9 @@
         let totalSgstVal = 0;
         let totalIgstVal = 0;
         let invoices = [];
+        let invoicesLoaded = false;
+        let originalInvNo = null;
+        let editingInvoice = null;
         let monthlyChart;
         let gstChart;
         let categoryChart;
@@ -339,6 +365,32 @@
             return Number.isFinite(parsed) ? parsed : 0;
         }
 
+        function normalizedInvoiceNumber(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function invoiceNumberAlreadyExists(invNo) {
+            const candidate = normalizedInvoiceNumber(invNo);
+            if (!candidate) return false;
+            if (editingInvoice && candidate === normalizedInvoiceNumber(originalInvNo)) return false;
+            return invoices.some(invoice =>
+                invoice !== editingInvoice && normalizedInvoiceNumber(invoice.invNo) === candidate
+            );
+        }
+
+        function parseInvoiceItems(value) {
+            if (typeof value === 'string') {
+                if (!value.trim()) return [];
+                try {
+                    value = JSON.parse(value);
+                } catch (error) {
+                    console.error('Invoice line items are not valid JSON:', error);
+                    return [];
+                }
+            }
+            return Array.isArray(value) ? value : [];
+        }
+
         function normalizeInvoiceDate(value) {
             const raw = String(value || '');
             if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
@@ -375,12 +427,27 @@
                 const cgst = parseAmount(readInvoiceField(row, ['totalCgst', 'Total CGST'], headers));
                 const sgst = parseAmount(readInvoiceField(row, ['totalSgst', 'Total SGST'], headers));
                 const igst = parseAmount(readInvoiceField(row, ['totalIgst', 'Total IGST'], headers));
+                const rawItems = parseInvoiceItems(readInvoiceField(row, ['items', 'lineItems', 'invoiceItems'], headers));
+                const items = rawItems.length ? rawItems.slice(0, 4).map(item => ({
+                    service: String(readInvoiceField(item, ['service', 'serviceName', 'item'], headers) || ''),
+                    desc: String(readInvoiceField(item, ['desc', 'description'], headers) || ''),
+                    taxRate: parseAmount(readInvoiceField(item, ['taxRate', 'gstRate', 'tax'], headers)),
+                    amount: parseAmount(readInvoiceField(item, ['amount', 'value'], headers))
+                })) : [1, 2, 3, 4].map(number => ({
+                    service: String(readInvoiceField(row, [`service${number}`], headers) || ''),
+                    desc: String(readInvoiceField(row, [`description${number}`, `desc${number}`], headers) || ''),
+                    taxRate: parseAmount(readInvoiceField(row, [`taxRate${number}`, `gstRate${number}`], headers)),
+                    amount: parseAmount(readInvoiceField(row, [`amount${number}`], headers))
+                })).filter(item => item.service || item.desc || item.amount || item.taxRate);
                 return {
                     invNo: String(readInvoiceField(row, ['invNo', 'invoiceNo', 'Invoice No', 'invoiceNumber'], headers) || ''),
                     date: normalizeInvoiceDate(readInvoiceField(row, ['date', 'Invoice Date'], headers)),
                     type: String(readInvoiceField(row, ['type', 'invoiceType', 'Invoice Type'], headers) || ''),
                     customerState: String(readInvoiceField(row, ['customerState', 'state', 'Customer State'], headers) || ''),
                     client: String(readInvoiceField(row, ['client', 'clientName', 'customer', 'Client'], headers) || ''),
+                    customerAddress: String(readInvoiceField(row, ['customerAddress', 'address', 'Customer Address'], headers) || ''),
+                    received: parseAmount(readInvoiceField(row, ['received', 'advance', 'receivedAmount', 'alreadyReceived'], headers)),
+                    items,
                     totalAmount: parseAmount(readInvoiceField(row, ['totalAmount', 'Total Amount', 'amount'], headers)),
                     totalCgst: cgst,
                     totalSgst: sgst,
@@ -394,6 +461,7 @@
             const response = await fetch(`${SCRIPT_URL}?action=getInvoices`, { cache: 'no-store' });
             if (!response.ok) throw new Error(`Invoice request failed (${response.status})`);
             invoices = normalizeInvoiceRows(await response.json());
+            invoicesLoaded = true;
             renderDashboard();
             renderInvoiceTable();
             document.getElementById('data-updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
@@ -402,7 +470,7 @@
         async function refreshLiveData() {
             await Promise.all([fetchServices(), fetchInvoices().catch(error => {
                 console.error('Error loading historical invoices:', error);
-                document.getElementById('invoice-table-body').innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-rose-600">Unable to load invoices. Check the Apps Script getInvoices action.</td></tr>';
+                document.getElementById('invoice-table-body').innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-rose-600">Unable to load invoices. Check the Apps Script getInvoices action.</td></tr>';
             })]);
         }
 
@@ -410,10 +478,27 @@
             document.getElementById('inv-date').valueAsDate = new Date();
             fetchInvoices().catch(error => {
                 console.error('Error loading historical invoices:', error);
-                document.getElementById('invoice-table-body').innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-rose-600">Unable to load invoices. Check the Apps Script getInvoices action.</td></tr>';
+                document.getElementById('invoice-table-body').innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-rose-600">Unable to load invoices. Check the Apps Script getInvoices action.</td></tr>';
             });
             fetchServices();
+            document.getElementById('invoice-table-body').addEventListener('click', handleInvoiceTableAction);
             switchTab('dashboard');
+        }
+
+        function handleAccountingLogin(event) {
+            event.preventDefault();
+            const pinInput = document.getElementById('accounting-pin');
+            const status = document.getElementById('accounting-login-status');
+            if (pinInput.value !== ACCOUNTING_PIN) {
+                status.textContent = 'Incorrect PIN. Please try again.';
+                status.classList.remove('hidden');
+                pinInput.value = '';
+                pinInput.focus();
+                return;
+            }
+            document.getElementById('accounting-login').classList.add('hidden');
+            document.getElementById('accounting-app').classList.remove('hidden');
+            init();
         }
 
         function switchTab(tab) {
@@ -531,7 +616,7 @@
             document.getElementById('ledger-count').textContent = `Showing ${rows.length} of ${invoices.length} invoices`;
             const tbody = document.getElementById('invoice-table-body');
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">${invoices.length ? 'No invoices match the selected filters.' : 'No historical invoices found.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">${invoices.length ? 'No invoices match the selected filters.' : 'No historical invoices found.'}</td></tr>`;
                 return;
             }
             tbody.innerHTML = rows.map(invoice => `<tr class="hover:bg-slate-50">
@@ -542,7 +627,144 @@
                 <td class="px-4 py-3 text-slate-600">${escapeHtml(invoice.customerState || '—')}</td>
                 <td class="px-4 py-3 text-right font-medium">${formatRupees(invoice.totalAmount)}</td>
                 <td class="px-4 py-3 text-right text-slate-600">${formatRupees(invoice.totalGst)}</td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                    <button type="button" data-action="edit" data-invoice-index="${invoices.indexOf(invoice)}" class="text-emerald-700 hover:text-emerald-900 font-semibold mr-3">Edit</button>
+                    <button type="button" data-action="delete" data-invoice-index="${invoices.indexOf(invoice)}" class="text-rose-600 hover:text-rose-800 font-semibold">Delete</button>
+                </td>
             </tr>`).join('');
+        }
+
+        function setLedgerStatus(message, isError) {
+            const status = document.getElementById('ledger-status');
+            status.textContent = message;
+            status.className = `text-sm ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
+        }
+
+        function setInvoiceFormStatus(message, isError) {
+            const status = document.getElementById('invoice-form-status');
+            status.textContent = message;
+            status.className = `text-sm ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
+        }
+
+        function handleInvoiceTableAction(event) {
+            const button = event.target.closest('button[data-action][data-invoice-index]');
+            if (!button) return;
+            const invoice = invoices[Number(button.dataset.invoiceIndex)];
+            if (!invoice) return;
+            if (button.dataset.action === 'edit') {
+                editInvoice(invoice);
+            } else if (button.dataset.action === 'delete') {
+                deleteInvoice(invoice);
+            }
+        }
+
+        function editInvoice(invoice) {
+            originalInvNo = invoice.invNo;
+            editingInvoice = invoice;
+            document.getElementById('inv-no').value = invoice.invNo;
+            document.getElementById('inv-date').value = invoice.date;
+            document.getElementById('inv-type').value = invoiceTypeKey(invoice.type);
+            document.getElementById('inv-client').value = invoice.client;
+            const stateSelect = document.getElementById('inv-state');
+            if (invoice.customerState && !Array.from(stateSelect.options).some(option => option.value === invoice.customerState)) {
+                stateSelect.add(new Option(invoice.customerState, invoice.customerState));
+            }
+            stateSelect.value = invoice.customerState;
+            document.getElementById('inv-address').value = invoice.customerAddress;
+            document.getElementById('inv-received').value = invoice.received;
+
+            lineItems = invoice.items.length ? invoice.items.map(item => ({
+                serviceIdx: services.findIndex(service => normalizedKey(service.name) === normalizedKey(item.service)),
+                serviceName: item.service,
+                desc: item.desc,
+                taxRate: item.taxRate,
+                amount: item.amount
+            })) : [{ serviceIdx: 0, serviceName: '', desc: '', amount: 0, taxRate: 18 }];
+            renderLineItemsForm();
+            document.getElementById('invoice-save-button').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Update Invoice';
+            document.getElementById('cancel-edit-button').classList.remove('hidden');
+            toggleInvoiceType();
+            if (!invoice.items.length) {
+                setInvoiceFormStatus('This invoice has no saved line-item details; add them before updating.', true);
+            } else {
+                setInvoiceFormStatus(`Editing invoice ${invoice.invNo}.`, false);
+            }
+            switchTab('generator');
+            updatePreview();
+        }
+
+        function resetInvoiceForm() {
+            originalInvNo = null;
+            editingInvoice = null;
+            document.getElementById('inv-no').value = 'SJ/2026/001';
+            document.getElementById('inv-date').valueAsDate = new Date();
+            document.getElementById('inv-type').value = 'customer';
+            document.getElementById('inv-client').value = 'Rahul Sharma';
+            document.getElementById('inv-state').value = 'Rajasthan';
+            document.getElementById('inv-address').value = 'Udaipur, Rajasthan';
+            document.getElementById('inv-received').value = '0';
+            lineItems = [{ serviceIdx: 0, desc: '3 Pax Tour Package with Flight & Hotel', amount: 34500, taxRate: 18 }];
+            renderLineItemsForm();
+            document.getElementById('invoice-save-button').innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save to Sheet &amp; Print PDF';
+            document.getElementById('cancel-edit-button').classList.add('hidden');
+            toggleInvoiceType();
+        }
+
+        function cancelInvoiceEdit() {
+            resetInvoiceForm();
+            setInvoiceFormStatus('Edit cancelled. No changes were saved.', false);
+        }
+
+        async function postInvoiceAction(payload) {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error(`Apps Script request failed (${response.status})`);
+            if (response.type === 'opaque') {
+                throw new Error('Apps Script returned an unreadable response; the invoice was not confirmed as saved.');
+            }
+            const responseText = await response.text();
+            const trimmedResponse = responseText.trim();
+            if (!trimmedResponse) return;
+
+            let result;
+            try {
+                result = JSON.parse(trimmedResponse);
+            } catch (error) {
+                const contentType = response.headers.get('content-type') || '';
+                if (contentType.includes('application/json') || trimmedResponse.startsWith('{') || trimmedResponse.startsWith('[')) {
+                    throw new Error('Apps Script returned an invalid JSON response.');
+                }
+                return;
+            }
+            if (result && typeof result === 'object' &&
+                (result.status === 'error' || result.duplicate === true || result.success === false || result.error)) {
+                throw new Error(result.message || result.error || 'Apps Script rejected the invoice request.');
+            }
+        }
+
+        async function deleteInvoice(invoice) {
+            if (!window.confirm(`Delete invoice ${invoice.invNo} for ${invoice.client}? This cannot be undone.`)) return;
+            setLedgerStatus(`Deleting invoice ${invoice.invNo}…`, false);
+            try {
+                await postInvoiceAction({
+                    action: 'deleteInvoice',
+                    invNo: invoice.invNo,
+                    originalInvNo: invoice.invNo
+                });
+            } catch (error) {
+                console.error('Error deleting invoice:', error);
+                setLedgerStatus(`Unable to delete invoice ${invoice.invNo}: ${error.message}`, true);
+                return;
+            }
+            try {
+                await fetchInvoices();
+                setLedgerStatus(`Invoice ${invoice.invNo} was deleted successfully.`, false);
+            } catch (error) {
+                console.error('Invoice deleted, but live data could not be refreshed:', error);
+                setLedgerStatus(`Invoice ${invoice.invNo} was deleted, but the live data refresh failed.`, true);
+            }
         }
 
         function exportFilteredCsv() {
@@ -569,10 +791,17 @@
             
             lineItems.forEach((item, index) => {
                 let optionsHtml = '';
+                const matchedService = item.serviceName
+                    ? services.findIndex(service => normalizedKey(service.name) === normalizedKey(item.serviceName))
+                    : -1;
+                const selectedServiceIdx = matchedService >= 0 ? matchedService : item.serviceIdx;
                 services.forEach((s, sIdx) => {
-                    let selected = (sIdx === item.serviceIdx) ? 'selected' : '';
-                    optionsHtml += `<option value="${sIdx}" ${selected}>${s.name} (HSN: ${s.hsn})</option>`;
+                    let selected = (sIdx === selectedServiceIdx) ? 'selected' : '';
+                    optionsHtml += `<option value="${sIdx}" ${selected}>${escapeHtml(s.name)} (HSN: ${escapeHtml(s.hsn)})</option>`;
                 });
+                if (matchedService < 0 && item.serviceName) {
+                    optionsHtml = `<option value="-1" selected>${escapeHtml(item.serviceName)}</option>${optionsHtml}`;
+                }
 
                 container.innerHTML += `
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-300 space-y-2 relative shadow-sm">
@@ -584,7 +813,7 @@
                             <select onchange="updateLineItem(${index}, 'serviceIdx', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs mb-2 font-medium">
                                 ${optionsHtml}
                             </select>
-                            <input type="text" value="${item.desc}" oninput="updateLineItem(${index}, 'desc', this.value)" placeholder="Manual Description (e.g. Flight ticket)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                            <input type="text" value="${escapeHtml(item.desc || '')}" oninput="updateLineItem(${index}, 'desc', this.value)" placeholder="Manual Description (e.g. Flight ticket)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
@@ -631,6 +860,9 @@
                 lineItems[index][field] = parseFloat(value) || 0;
             } else if (field === 'taxRate') {
                 lineItems[index][field] = parseInt(value);
+            } else if (field === 'serviceIdx') {
+                lineItems[index].serviceIdx = parseInt(value);
+                lineItems[index].serviceName = services[lineItems[index].serviceIdx] ? services[lineItems[index].serviceIdx].name : '';
             } else {
                 lineItems[index][field] = value;
             }
@@ -663,15 +895,25 @@
         }
 
         async function saveAndPrintInvoice() {
-            const invNo = document.getElementById('inv-no').value;
+            if (!invoicesLoaded) {
+                setInvoiceFormStatus('Invoices are still loading. Please wait and try again.', true);
+                return;
+            }
+            const invNo = document.getElementById('inv-no').value.trim();
+            document.getElementById('inv-no').value = invNo;
+            if (invoiceNumberAlreadyExists(invNo)) {
+                setInvoiceFormStatus('Invoice number already exists. Please use a unique invoice number.', true);
+                return;
+            }
             const date = document.getElementById('inv-date').value;
             const type = document.getElementById('inv-type').value;
             const client = document.getElementById('inv-client').value;
             const customerState = document.getElementById('inv-state').value;
             const customerAddress = document.getElementById('inv-address').value;
+            const received = parseAmount(document.getElementById('inv-received').value);
             
             const itemsPayload = lineItems.map(item => {
-                const sName = services[item.serviceIdx] ? services[item.serviceIdx].name : 'Service';
+                const sName = services[item.serviceIdx] ? services[item.serviceIdx].name : (item.serviceName || 'Service');
                 return {
                     service: sName,
                     desc: item.desc || sName,
@@ -679,29 +921,70 @@
                     amount: item.amount
                 };
             });
+            const invoicePayload = {
+                invNo,
+                date,
+                type,
+                client,
+                customerState,
+                customerAddress,
+                received,
+                items: itemsPayload,
+                totalCgst: totalCgstVal,
+                totalSgst: totalSgstVal,
+                totalIgst: totalIgstVal,
+                totalAmount: grandTotalValue
+            };
 
-            try {
-                fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        action: "saveInvoice",
-                        invNo: invNo,
-                        date: date,
-                        type: type,
-                        client: client,
-                        customerState: customerState,
-                        customerAddress: customerAddress,
-                        items: itemsPayload,
-                        totalCgst: totalCgstVal,
-                        totalSgst: totalSgstVal,
-                        totalIgst: totalIgstVal,
-                        totalAmount: grandTotalValue
-                    })
-                });
-            } catch(e) {
-                console.log("Background save error:", e);
+            if (originalInvNo !== null) {
+                const button = document.getElementById('invoice-save-button');
+                button.disabled = true;
+                setInvoiceFormStatus(`Updating invoice ${originalInvNo}…`, false);
+                try {
+                    await postInvoiceAction({
+                        action: 'updateInvoice',
+                        originalInvNo,
+                        ...invoicePayload
+                    });
+                } catch (error) {
+                    console.error('Error updating invoice:', error);
+                    setInvoiceFormStatus(error.message, true);
+                    button.disabled = false;
+                    return;
+                }
+
+                const updatedInvoiceNo = invNo;
+                resetInvoiceForm();
+                button.disabled = false;
+                setInvoiceFormStatus(`Invoice ${updatedInvoiceNo} was updated successfully.`, false);
+                try {
+                    await fetchInvoices();
+                } catch (error) {
+                    console.error('Invoice updated, but live data could not be refreshed:', error);
+                    setInvoiceFormStatus(`Invoice ${updatedInvoiceNo} was updated, but the live data refresh failed.`, true);
+                }
+                return;
             }
 
+            const button = document.getElementById('invoice-save-button');
+            button.disabled = true;
+            setInvoiceFormStatus(`Saving invoice ${invNo}…`, false);
+            try {
+                await postInvoiceAction({ action: 'saveInvoice', ...invoicePayload });
+            } catch (error) {
+                console.error('Error saving invoice:', error);
+                setInvoiceFormStatus(error.message, true);
+                button.disabled = false;
+                return;
+            }
+            button.disabled = false;
+            try {
+                await fetchInvoices();
+                setInvoiceFormStatus(`Invoice ${invNo} was saved successfully.`, false);
+            } catch (error) {
+                console.error('Invoice saved, but live data could not be refreshed:', error);
+                setInvoiceFormStatus(`Invoice ${invNo} was saved, but the live data refresh failed.`, true);
+            }
             window.print();
         }
 
@@ -757,7 +1040,7 @@
             totalIgstVal = 0;
 
             lineItems.forEach(item => {
-                const s = services[item.serviceIdx] || { name: 'Service', hsn: '--' };
+                const s = services[item.serviceIdx] || { name: item.serviceName || 'Service', hsn: '--' };
                 const displayDesc = item.desc ? item.desc : s.name;
                 const itemAmount = item.amount;
                 const itemTax = (itemAmount * item.taxRate) / 100;
@@ -773,8 +1056,8 @@
 
                 tbody.innerHTML += `
                     <tr>
-                        <td class="p-3 font-medium text-slate-900">${displayDesc}</td>
-                        <td class="p-3 text-slate-600">${s.hsn}</td>
+                        <td class="p-3 font-medium text-slate-900">${escapeHtml(displayDesc)}</td>
+                        <td class="p-3 text-slate-600">${escapeHtml(s.hsn)}</td>
                         <td class="p-3 text-right text-slate-600">${item.taxRate}%</td>
                         <td class="p-3 text-right font-semibold text-slate-900">₹${itemAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
                     </tr>
@@ -812,7 +1095,7 @@
             document.getElementById('calc-total').innerText = '₹' + grandTotalValue.toLocaleString('en-IN', {minimumFractionDigits: 2});
         }
 
-        window.onload = init;
+        window.onload = () => document.getElementById('accounting-pin').focus();
     </script>
 </body>
 </html>
