@@ -309,6 +309,7 @@
                     </div>
 
                 </div>
+                <div id="multiple-invoice-printable" class="hidden"></div>
             </div>
 
         </div>
@@ -336,6 +337,7 @@
         let monthlyChart;
         let gstChart;
         let categoryChart;
+        let selectedInvoiceNumbers = new Set();
 
         async function fetchServices() {
             try {
@@ -625,10 +627,13 @@
             document.getElementById('ledger-count').textContent = `Showing ${rows.length} of ${invoices.length} invoices`;
             const tbody = document.getElementById('invoice-table-body');
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">${invoices.length ? 'No invoices match the selected filters.' : 'No historical invoices found.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">${invoices.length ? 'No invoices match the selected filters.' : 'No historical invoices found.'}</td></tr>`;
+                document.getElementById('select-all-invoices').checked = false;
+                updateSelectedInvoiceControls();
                 return;
             }
             tbody.innerHTML = rows.map(invoice => `<tr class="hover:bg-slate-50">
+                <td class="px-4 py-3"><input type="checkbox" data-action="select" data-invoice-index="${invoices.indexOf(invoice)}" ${selectedInvoiceNumbers.has(normalizedInvoiceNumber(invoice.invNo)) ? 'checked' : ''} aria-label="Select invoice ${escapeHtml(invoice.invNo)}"></td>
                 <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(invoice.invNo || '—')}</td>
                 <td class="px-4 py-3 text-slate-600">${escapeHtml(invoice.date || '—')}</td>
                 <td class="px-4 py-3">${escapeHtml(invoice.client || '—')}</td>
@@ -640,15 +645,31 @@
                     <button type="button" data-action="edit" data-invoice-index="${invoices.indexOf(invoice)}" class="text-emerald-700 hover:text-emerald-900 font-semibold">Edit</button>
                 </td>
             </tr>`).join('');
+            const allVisibleSelected = rows.every(invoice => selectedInvoiceNumbers.has(normalizedInvoiceNumber(invoice.invNo)));
+            document.getElementById('select-all-invoices').checked = allVisibleSelected;
+            updateSelectedInvoiceControls();
         }
 
         function setInvoiceFormStatus(message, isError) {
             const status = document.getElementById('invoice-form-status');
             status.textContent = message;
+            status.classList.remove('hidden');
             status.className = `text-sm ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
         }
 
         function handleInvoiceTableAction(event) {
+            const checkbox = event.target.closest('input[data-action="select"][data-invoice-index]');
+            if (checkbox) {
+                const invoice = invoices[Number(checkbox.dataset.invoiceIndex)];
+                if (!invoice) return;
+                const key = normalizedInvoiceNumber(invoice.invNo);
+                if (checkbox.checked) selectedInvoiceNumbers.add(key);
+                else selectedInvoiceNumbers.delete(key);
+                updateSelectedInvoiceControls();
+                const rows = filteredInvoices();
+                document.getElementById('select-all-invoices').checked = rows.length > 0 && rows.every(item => selectedInvoiceNumbers.has(normalizedInvoiceNumber(item.invNo)));
+                return;
+            }
             const button = event.target.closest('button[data-action][data-invoice-index]');
             if (!button) return;
             const invoice = invoices[Number(button.dataset.invoiceIndex)];
