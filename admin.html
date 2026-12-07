@@ -292,7 +292,7 @@
                         <div class="text-right flex flex-col items-end">
                             <p class="font-bold text-slate-900 mb-2">For, SHIVAM JOURNEYS INDIA</p>
                             <div class="inline-flex items-center justify-end gap-2 my-1" style="width: 230px; height: 85px;">
-                                <img src="Seal.png" alt="Company Seal" class="w-20 h-20 object-contain opacity-70 pointer-events-none" style="mix-blend-mode: multiply;">
+                                <img id="invoice-seal" src="assets/seal.jpg" alt="Company Seal" class="w-20 h-20 object-contain opacity-70 pointer-events-none" style="mix-blend-mode: multiply;">
                                 <img src="Sign.png" alt="Authorized Signature" class="w-32 h-16 object-contain" style="mix-blend-mode: multiply;">
                             </div>
                             <p class="border-t border-slate-300 pt-1 inline-block mt-2">Authorized Signatory</p>
@@ -984,6 +984,13 @@
             } catch (error) {
                 console.error('Invoice saved, but live data could not be refreshed:', error);
                 setInvoiceFormStatus(`Invoice ${invNo} was saved, but the live data refresh failed.`, true);
+            }
+            try {
+                await document.getElementById('invoice-seal').decode();
+            } catch (error) {
+                console.error('Invoice saved, but company seal could not be loaded:', error);
+                setInvoiceFormStatus(`Invoice ${invNo} was saved, but the company seal could not be loaded for printing.`, true);
+                return;
             }
             window.print();
         }
