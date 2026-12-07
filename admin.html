@@ -920,7 +920,14 @@
                 setInvoiceFormStatus(`Unable to print invoice ${invNo}: the company seal could not be loaded.`, true);
                 return;
             }
+            document.getElementById('multiple-invoice-printable').classList.add('hidden');
+            document.getElementById('invoice-printable').classList.remove('hidden');
             window.print();
+        }
+
+        async function saveInvoiceAsPdf() {
+            setInvoiceFormStatus('Choose "Save as PDF" in the print destination, then press Save.', false);
+            await printInvoice();
         }
 
         async function saveAndPrintInvoice() {
@@ -988,7 +995,7 @@
 
                 const updatedInvoiceNo = invNo;
                 originalInvNo = updatedInvoiceNo;
-                setInvoiceFormStatus(`Invoice ${updatedInvoiceNo} was updated successfully.`, false);
+                setInvoiceFormStatus(`Invoice ${updatedInvoiceNo} was updated successfully. You can now Save as PDF or Print.`, false);
                 try {
                     await fetchInvoices();
                     editingInvoice = invoices.find(invoice =>
@@ -998,7 +1005,8 @@
                     console.error('Invoice updated, but live data could not be refreshed:', error);
                     setInvoiceFormStatus(`Invoice ${updatedInvoiceNo} was updated, but the live data refresh failed.`, true);
                 }
-                await printInvoice();
+                document.getElementById('invoice-output-actions').classList.remove('hidden');
+                document.getElementById('invoice-output-actions').classList.add('grid');
                 button.disabled = false;
                 return;
             }
@@ -1027,9 +1035,10 @@
             ) || { invNo };
             button.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Update Invoice';
             button.disabled = false;
-            document.getElementById('invoice-print-button').classList.remove('hidden');
+            document.getElementById('invoice-output-actions').classList.remove('hidden');
+            document.getElementById('invoice-output-actions').classList.add('grid');
             document.getElementById('cancel-edit-button').classList.remove('hidden');
-            await printInvoice();
+            setInvoiceFormStatus(`Invoice ${invNo} was saved successfully. You can now Save as PDF or Print.`, false);
         }
 
         function renderServicesList() {
