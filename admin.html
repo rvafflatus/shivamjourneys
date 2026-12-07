@@ -376,6 +376,22 @@
             return Number.isFinite(parsed) ? parsed : 0;
         }
 
+        function normalizeTaxRate(value) {
+            let rate = parseAmount(String(value || '').replace(/%/g, '').trim());
+            if (!Number.isFinite(rate) || rate < 0) return 0;
+            if (rate === 0.5) rate = 5;
+            else if (rate === 1.2 || rate === 1.8 || rate === 2.8) rate *= 10;
+            else if (rate > 0 && rate < 1) rate *= 100;
+            return [0, 5, 12, 18, 28].includes(Number(rate.toFixed(2)))
+                ? Number(rate.toFixed(2))
+                : Number(rate.toFixed(2));
+        }
+
+        function formatTaxRate(value) {
+            const rate = normalizeTaxRate(value);
+            return `${Number.isInteger(rate) ? rate : rate.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}%`;
+        }
+
         function normalizedInvoiceNumber(value) {
             return String(value || '').trim().toLowerCase();
         }
@@ -442,12 +458,12 @@
                 const items = rawItems.length ? rawItems.slice(0, 4).map(item => ({
                     service: String(readInvoiceField(item, ['service', 'serviceName', 'item'], headers) || ''),
                     desc: String(readInvoiceField(item, ['desc', 'description'], headers) || ''),
-                    taxRate: parseAmount(readInvoiceField(item, ['taxRate', 'gstRate', 'tax'], headers)),
+                    taxRate: normalizeTaxRate(readInvoiceField(item, ['taxRate', 'gstRate', 'tax'], headers)),
                     amount: parseAmount(readInvoiceField(item, ['amount', 'value'], headers))
                 })) : [1, 2, 3, 4].map(number => ({
                     service: String(readInvoiceField(row, [`service${number}`], headers) || ''),
                     desc: String(readInvoiceField(row, [`description${number}`, `desc${number}`], headers) || ''),
-                    taxRate: parseAmount(readInvoiceField(row, [`taxRate${number}`, `gstRate${number}`], headers)),
+                    taxRate: normalizeTaxRate(readInvoiceField(row, [`taxRate${number}`, `gstRate${number}`], headers)),
                     amount: parseAmount(readInvoiceField(row, [`amount${number}`], headers))
                 })).filter(item => item.service || item.desc || item.amount || item.taxRate);
                 return {
@@ -713,7 +729,7 @@
                 serviceIdx: services.findIndex(service => normalizedKey(service.name) === normalizedKey(item.service)),
                 serviceName: item.service,
                 desc: item.desc,
-                taxRate: item.taxRate,
+                taxRate: normalizeTaxRate(item.taxRate),
                 amount: item.amount
             })) : [{ serviceIdx: 0, serviceName: '', desc: '', amount: 0, taxRate: 18 }];
             renderLineItemsForm();
@@ -838,11 +854,11 @@
                             </div>
                             <div>
                                 <select onchange="updateLineItem(${index}, 'taxRate', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
-                                    <option value="0" ${item.taxRate == 0 ? 'selected' : ''}>0% Tax</option>
-                                    <option value="5" ${item.taxRate == 5 ? 'selected' : ''}>5% Tax</option>
-                                    <option value="12" ${item.taxRate == 12 ? 'selected' : ''}>12% Tax</option>
-                                    <option value="18" ${item.taxRate == 18 ? 'selected' : ''}>18% Tax</option>
-                                    <option value="28" ${item.taxRate == 28 ? 'selected' : ''}>28% Tax</option>
+                                    <option value="0" ${normalizeTaxRate(item.taxRate) == 0 ? 'selected' : ''}>0% Tax</option>
+                                    <option value="5" ${normalizeTaxRate(item.taxRate) == 5 ? 'selected' : ''}>5% Tax</option>
+                                    <option value="12" ${normalizeTaxRate(item.taxRate) == 12 ? 'selected' : ''}>12% Tax</option>
+                                    <option value="18" ${normalizeTaxRate(item.taxRate) == 18 ? 'selected' : ''}>18% Tax</option>
+                                    <option value="28" ${normalizeTaxRate(item.taxRate) == 28 ? 'selected' : ''}>28% Tax</option>
                                 </select>
                             </div>
                         </div>
@@ -928,7 +944,7 @@
                     const service = services.find(entry => normalizedKey(entry.name) === normalizedKey(item.service));
                     const hsn = service ? service.hsn : '--';
                     const description = item.desc || item.service || 'Service';
-                    return `<tr><td>${escapeHtml(description)}</td><td>${escapeHtml(hsn)}</td><td class="right">${parseAmount(item.taxRate)}%</td><td class="right strong">₹${parseAmount(item.amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td></tr>`;
+                    return `<tr><td>${escapeHtml(description)}</td><td>${escapeHtml(hsn)}</td><td class="right">${formatTaxRate(item.taxRate)}</td><td class="right strong">₹${parseAmount(item.amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td></tr>`;
                 }).join('');
                 const isRajasthan = normalizedKey(invoice.customerState) === 'rajasthan';
                 const taxRows = isRajasthan
@@ -1011,7 +1027,7 @@
                 return {
                     service: sName,
                     desc: item.desc || sName,
-                    taxRate: item.taxRate,
+                    taxRate: normalizeTaxRate(item.taxRate),
                     amount: item.amount
                 };
             });
@@ -1150,7 +1166,8 @@
                 const s = services[item.serviceIdx] || { name: item.serviceName || 'Service', hsn: '--' };
                 const displayDesc = item.desc ? item.desc : s.name;
                 const itemAmount = item.amount;
-                const itemTax = (itemAmount * item.taxRate) / 100;
+                const itemTaxRate = normalizeTaxRate(item.taxRate);
+                const itemTax = (itemAmount * itemTaxRate) / 100;
 
                 subtotal += itemAmount;
 
@@ -1165,7 +1182,7 @@
                     <tr>
                         <td class="p-3 font-medium text-slate-900">${escapeHtml(displayDesc)}</td>
                         <td class="p-3 text-slate-600">${escapeHtml(s.hsn)}</td>
-                        <td class="p-3 text-right text-slate-600">${item.taxRate}%</td>
+                        <td class="p-3 text-right text-slate-600">${formatTaxRate(itemTaxRate)}</td>
                         <td class="p-3 text-right font-semibold text-slate-900">₹${itemAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
                     </tr>
                 `;
