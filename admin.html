@@ -110,6 +110,19 @@
                     <select id="ledger-type" onchange="renderInvoiceTable()" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"><option value="">All invoice types</option><option value="customer">Customer Tax Invoice</option><option value="b2b">B2B Tax Invoice</option><option value="commission">B2B Commission Invoice</option></select>
                     <select id="ledger-state" onchange="renderInvoiceTable()" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"><option value="">All states</option><option value="Rajasthan">Rajasthan</option><option value="other">Other states</option></select>
                 </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div><h3 class="font-semibold text-slate-900">Import invoices from CSV</h3><p class="text-xs text-slate-500 mt-1">One row per service item; repeat invoice details on every row. Service names should match your Services list.</p></div>
+                        <a href="invoice-import-template.csv" download class="text-sm font-semibold text-emerald-700 hover:text-emerald-900"><i class="fa-solid fa-download mr-1"></i>Download CSV template</a>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="invoice-csv-file" type="file" accept=".csv,text/csv" onchange="previewInvoiceCsv(this.files[0])" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                        <button id="invoice-csv-import-button" type="button" onclick="importInvoicesFromCsv()" disabled class="shrink-0 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed"><i class="fa-solid fa-file-import mr-1"></i>Import Validated Invoices</button>
+                    </div>
+                    <p class="text-xs text-slate-500">Types: customer, b2b, commission. Tax rates: 0, 5, 12, 18, or 28. Duplicate invoice numbers are rejected.</p>
+                    <p id="invoice-csv-status" class="hidden text-sm" role="status" aria-live="polite"></p>
+                    <div id="invoice-csv-preview" class="hidden text-sm"></div>
+                </div>
                 <p id="ledger-count" class="text-xs text-slate-500"></p>
                 <p id="ledger-status" class="hidden text-sm" role="status" aria-live="polite"></p>
                 <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -339,6 +352,8 @@
         let gstChart;
         let categoryChart;
         let selectedInvoiceNumbers = new Set();
+        let pendingCsvImport = null;
+        let importingCsv = false;
 
         async function fetchServices() {
             try {
@@ -745,6 +760,242 @@
             const count = selectedInvoiceNumbers.size;
             document.getElementById('selected-invoice-count').textContent = count;
             document.getElementById('print-selected-button').disabled = count === 0;
+        }
+
+        function setCsvImportStatus(message, isError) {
+            const status = document.getElementById('invoice-csv-status');
+            status.textContent = message;
+            status.className = `text-sm whitespace-pre-line ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
+        }
+
+        function parseCsvRows(text) {
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+            text = String(text).replace(/^\uFEFF/, '');
+
+            for (let index = 0; index < text.length; index += 1) {
+                const character = text[index];
+                if (inQuotes) {
+                    if (character === '"' && text[index + 1] === '"') {
+                        field += '"';
+                        index += 1;
+                    } else if (character === '"') {
+                        inQuotes = false;
+                    } else {
+                        field += character;
+                    }
+                } else if (character === '"') {
+                    if (field.length) throw new Error('CSV has an unexpected quote in an unquoted field.');
+                    inQuotes = true;
+                } else if (character === ',') {
+                    row.push(field);
+                    field = '';
+                } else if (character === '\n' || character === '\r') {
+                    if (character === '\r' && text[index + 1] === '\n') index += 1;
+                    row.push(field);
+                    if (row.some(value => value.trim())) rows.push(row);
+                    row = [];
+                    field = '';
+                } else {
+                    field += character;
+                }
+            }
+            if (inQuotes) throw new Error('CSV has an unclosed quoted field.');
+            row.push(field);
+            if (row.some(value => value.trim())) rows.push(row);
+            return rows;
+        }
+
+        function parseCsvNumber(value, label, lineNumber, allowBlank) {
+            const trimmed = String(value || '').trim();
+            if (!trimmed && allowBlank) return 0;
+            const number = Number(trimmed.replace(/[₹,\s]/g, ''));
+            if (!trimmed || !Number.isFinite(number)) {
+                throw new Error(`Line ${lineNumber}: ${label} must be a valid number.`);
+            }
+            return number;
+        }
+
+        function normalizeCsvInvoiceType(value, lineNumber) {
+            const type = normalizedKey(value);
+            if (type === 'customer' || type === 'customertaxinvoice') return 'customer';
+            if (type === 'b2b' || type === 'b2btaxinvoice') return 'b2b';
+            if (type === 'commission' || type === 'b2bcommissioninvoice' || type === 'commissioninvoice') return 'commission';
+            throw new Error(`Line ${lineNumber}: Type must be customer, b2b, or commission.`);
+        }
+
+        function buildCsvInvoiceImport(text) {
+            const rows = parseCsvRows(text);
+            if (rows.length < 2) throw new Error('CSV must include the template header and at least one invoice item row.');
+
+            const headers = rows[0].map(header => normalizedKey(header.trim()));
+            if (new Set(headers).size !== headers.length) throw new Error('CSV contains duplicate column names.');
+            const headerIndexes = new Map(headers.map((header, index) => [header, index]));
+            const requiredHeaders = ['Invoice No', 'Date', 'Type', 'Client', 'State', 'Address', 'Received', 'Service', 'Description', 'Tax Rate', 'Amount'];
+            const missingHeaders = requiredHeaders.filter(header => !headerIndexes.has(normalizedKey(header)));
+            if (missingHeaders.length) throw new Error(`CSV is missing required columns: ${missingHeaders.join(', ')}.`);
+
+            const groupedInvoices = new Map();
+            for (let rowIndex = 1; rowIndex < rows.length; rowIndex += 1) {
+                const cells = rows[rowIndex];
+                const lineNumber = rowIndex + 1;
+                if (cells.length > headers.length && cells.slice(headers.length).some(value => value.trim())) {
+                    throw new Error(`Line ${lineNumber}: found more fields than the CSV header.`);
+                }
+                const cell = name => String(cells[headerIndexes.get(normalizedKey(name))] || '').trim();
+                const invoiceNo = cell('Invoice No');
+                const date = cell('Date');
+                const client = cell('Client');
+                const state = cell('State');
+                const address = cell('Address');
+                const service = cell('Service');
+                const description = cell('Description');
+                const type = normalizeCsvInvoiceType(cell('Type'), lineNumber);
+
+                if (!invoiceNo || !client || !state || !service) {
+                    throw new Error(`Line ${lineNumber}: Invoice No, Client, State, and Service are required.`);
+                }
+                for (const [label, value] of [['Invoice No', invoiceNo], ['Client', client], ['State', state], ['Address', address], ['Service', service], ['Description', description]]) {
+                    if (/^\s*[=+@]/.test(value)) throw new Error(`Line ${lineNumber}: ${label} cannot start with a spreadsheet formula character.`);
+                }
+                const dateParts = date.split('-').map(Number);
+                const parsedDate = new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2]));
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+                    throw new Error(`Line ${lineNumber}: Date must be a valid YYYY-MM-DD date.`);
+                }
+                const received = parseCsvNumber(cell('Received'), 'Received', lineNumber, true);
+                const amount = parseCsvNumber(cell('Amount'), 'Amount', lineNumber, false);
+                if (received < 0 || amount < 0) throw new Error(`Line ${lineNumber}: Received and Amount cannot be negative.`);
+                const rawTaxRate = cell('Tax Rate');
+                if (!rawTaxRate) throw new Error(`Line ${lineNumber}: Tax Rate is required.`);
+                const parsedTaxRate = Number(rawTaxRate.replace(/%/g, '').trim());
+                if (!Number.isFinite(parsedTaxRate)) throw new Error(`Line ${lineNumber}: Tax Rate must be a valid number.`);
+                const taxRate = normalizeTaxRate(parsedTaxRate);
+                if (![0, 5, 12, 18, 28].includes(taxRate)) {
+                    throw new Error(`Line ${lineNumber}: Tax Rate must be 0, 5, 12, 18, or 28.`);
+                }
+                const canonicalState = normalizedKey(state) === 'rajasthan' ? 'Rajasthan' : state;
+                const key = normalizedInvoiceNumber(invoiceNo);
+                let grouped = groupedInvoices.get(key);
+                if (!grouped) {
+                    if (invoices.some(invoice => normalizedInvoiceNumber(invoice.invNo) === key)) {
+                        throw new Error(`Line ${lineNumber}: Invoice ${invoiceNo} already exists in the ledger.`);
+                    }
+                    grouped = {
+                        invoice: { invNo: invoiceNo, date, type, client, customerState: canonicalState, customerAddress: address, received },
+                        items: []
+                    };
+                    groupedInvoices.set(key, grouped);
+                } else {
+                    const invoice = grouped.invoice;
+                    if (invoice.date !== date || invoice.type !== type || invoice.client !== client ||
+                        invoice.customerState !== canonicalState || invoice.customerAddress !== address || invoice.received !== received) {
+                        throw new Error(`Line ${lineNumber}: Invoice details for ${invoiceNo} do not match its earlier rows.`);
+                    }
+                }
+                if (grouped.items.length >= 4) throw new Error(`Line ${lineNumber}: Invoice ${invoiceNo} has more than 4 service items.`);
+                grouped.items.push({ service, desc: description || service, taxRate, amount });
+            }
+
+            const imported = Array.from(groupedInvoices.values()).map(grouped => {
+                const invoice = grouped.invoice;
+                const subtotal = grouped.items.reduce((sum, item) => sum + item.amount, 0);
+                const totalTax = grouped.items.reduce((sum, item) => sum + item.amount * item.taxRate / 100, 0);
+                const isRajasthan = normalizedKey(invoice.customerState) === 'rajasthan';
+                return {
+                    payload: {
+                        ...invoice,
+                        items: grouped.items,
+                        totalCgst: isRajasthan ? totalTax / 2 : 0,
+                        totalSgst: isRajasthan ? totalTax / 2 : 0,
+                        totalIgst: isRajasthan ? 0 : totalTax,
+                        totalAmount: subtotal + totalTax - invoice.received
+                    },
+                    items: grouped.items,
+                    unknownServices: grouped.items
+                        .map(item => item.service)
+                        .filter((name, index, list) =>
+                            !services.some(service => normalizedKey(service.name) === normalizedKey(name)) &&
+                            list.findIndex(value => normalizedKey(value) === normalizedKey(name)) === index
+                        )
+                };
+            });
+            if (!imported.length) throw new Error('CSV does not contain any invoice items.');
+            return imported;
+        }
+
+        async function previewInvoiceCsv(file) {
+            pendingCsvImport = null;
+            document.getElementById('invoice-csv-import-button').disabled = true;
+            document.getElementById('invoice-csv-preview').classList.add('hidden');
+            if (!file) return;
+            if (!invoicesLoaded) {
+                setCsvImportStatus('Wait until the existing invoices finish loading, then select the CSV again.', true);
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                setCsvImportStatus('CSV file is too large. Maximum supported size is 5 MB.', true);
+                return;
+            }
+            try {
+                pendingCsvImport = buildCsvInvoiceImport(await file.text());
+                const preview = document.getElementById('invoice-csv-preview');
+                const unmatched = Array.from(new Set(pendingCsvImport.flatMap(invoice => invoice.unknownServices)));
+                preview.innerHTML = `<p class="font-semibold text-slate-800">${pendingCsvImport.length} invoice(s) and ${pendingCsvImport.reduce((sum, invoice) => sum + invoice.items.length, 0)} service item(s) ready to import.</p><p class="mt-1">${pendingCsvImport.map(invoice => `${escapeHtml(invoice.payload.invNo)} — ${escapeHtml(invoice.payload.client)}`).join('<br>')}</p>${unmatched.length ? `<p class="mt-2 text-amber-700">Service names not found in your Services list (HSN/SAC will show as --): ${unmatched.map(escapeHtml).join(', ')}</p>` : ''}`;
+                preview.classList.remove('hidden');
+                document.getElementById('invoice-csv-import-button').disabled = false;
+                setCsvImportStatus('Preview validated. Review the invoice list, then click Import.', false);
+            } catch (error) {
+                console.error('Unable to preview invoice CSV:', error);
+                setCsvImportStatus(error.message, true);
+            }
+        }
+
+        async function importInvoicesFromCsv() {
+            if (!pendingCsvImport || importingCsv) return;
+            const count = pendingCsvImport.length;
+            if (!window.confirm(`Import ${count} invoice(s) into the ledger? This will add new records to Google Sheets.`)) return;
+
+            importingCsv = true;
+            const importButton = document.getElementById('invoice-csv-import-button');
+            importButton.disabled = true;
+            let importedCount = 0;
+            let importFailure = null;
+            try {
+                for (const invoice of pendingCsvImport) {
+                    setCsvImportStatus(`Importing invoice ${importedCount + 1} of ${count}: ${invoice.payload.invNo}…`, false);
+                    try {
+                        await postInvoiceAction({ action: 'saveInvoice', ...invoice.payload });
+                        importedCount += 1;
+                    } catch (error) {
+                        importFailure = { invoiceNo: invoice.payload.invNo, error };
+                        break;
+                    }
+                }
+            } finally {
+                importingCsv = false;
+                pendingCsvImport = null;
+                document.getElementById('invoice-csv-file').value = '';
+            }
+
+            if (importedCount > 0) {
+                try {
+                    await fetchInvoices();
+                } catch (error) {
+                    console.error('Imported invoices, but the live ledger could not be refreshed:', error);
+                    setCsvImportStatus(`Imported ${importedCount} of ${count} invoice(s), but the ledger refresh failed. Reload the page before trying again.`, true);
+                    return;
+                }
+            }
+            if (importFailure) {
+                console.error(`CSV import stopped at invoice ${importFailure.invoiceNo}:`, importFailure.error);
+                setCsvImportStatus(`Imported ${importedCount} of ${count} invoice(s). Import stopped at ${importFailure.invoiceNo}: ${importFailure.error.message} Later invoices were not attempted.`, true);
+                return;
+            }
+            setCsvImportStatus(`Successfully imported ${importedCount} invoice(s).`, false);
+            document.getElementById('invoice-csv-preview').classList.add('hidden');
         }
 
         function editInvoice(invoice) {
