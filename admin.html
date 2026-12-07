@@ -679,6 +679,21 @@
             }
         }
 
+        function toggleAllVisibleInvoices(checked) {
+            filteredInvoices().forEach(invoice => {
+                const key = normalizedInvoiceNumber(invoice.invNo);
+                if (checked) selectedInvoiceNumbers.add(key);
+                else selectedInvoiceNumbers.delete(key);
+            });
+            renderInvoiceTable();
+        }
+
+        function updateSelectedInvoiceControls() {
+            const count = selectedInvoiceNumbers.size;
+            document.getElementById('selected-invoice-count').textContent = count;
+            document.getElementById('print-selected-button').disabled = count === 0;
+        }
+
         function editInvoice(invoice) {
             originalInvNo = invoice.invNo;
             editingInvoice = invoice;
@@ -703,7 +718,8 @@
             })) : [{ serviceIdx: 0, serviceName: '', desc: '', amount: 0, taxRate: 18 }];
             renderLineItemsForm();
             document.getElementById('invoice-save-button').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Update Invoice';
-            document.getElementById('invoice-print-button').classList.remove('hidden');
+            document.getElementById('invoice-output-actions').classList.remove('hidden');
+            document.getElementById('invoice-output-actions').classList.add('grid');
             document.getElementById('cancel-edit-button').classList.remove('hidden');
             toggleInvoiceType();
             if (!invoice.items.length) {
@@ -727,8 +743,9 @@
             document.getElementById('inv-received').value = '0';
             lineItems = [{ serviceIdx: 0, desc: '3 Pax Tour Package with Flight & Hotel', amount: 34500, taxRate: 18 }];
             renderLineItemsForm();
-            document.getElementById('invoice-save-button').innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save to Sheet &amp; Print PDF';
-            document.getElementById('invoice-print-button').classList.add('hidden');
+            document.getElementById('invoice-save-button').innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save to Sheet';
+            document.getElementById('invoice-output-actions').classList.add('hidden');
+            document.getElementById('invoice-output-actions').classList.remove('grid');
             document.getElementById('cancel-edit-button').classList.add('hidden');
             toggleInvoiceType();
         }
