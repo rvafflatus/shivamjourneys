@@ -99,7 +99,7 @@
 
             <section id="tab-reports" class="hidden bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5 no-print">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div><h2 class="text-xl font-bold text-slate-900">Reports &amp; Ledger</h2><p class="text-sm text-slate-500">Search and filter historical invoices from Google Sheets. Existing invoices can be edited but not deleted or regenerated.</p></div>
+                    <div><h2 class="text-xl font-bold text-slate-900">Reports &amp; Ledger</h2><p class="text-sm text-slate-500">Search and filter historical invoices from Google Sheets. Existing invoices can be edited or deleted.</p></div>
                     <div class="flex flex-wrap gap-2">
                         <button id="print-selected-button" type="button" onclick="printSelectedInvoices()" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-4 py-2.5 rounded-xl text-sm font-semibold"><i class="fa-solid fa-print mr-2"></i>Print Selected (<span id="selected-invoice-count">0</span>)</button>
                         <button onclick="exportFilteredCsv()" class="bg-slate-900 hover:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold"><i class="fa-solid fa-download mr-2"></i>Export to CSV</button>
@@ -111,6 +111,7 @@
                     <select id="ledger-state" onchange="renderInvoiceTable()" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"><option value="">All states</option><option value="Rajasthan">Rajasthan</option><option value="other">Other states</option></select>
                 </div>
                 <p id="ledger-count" class="text-xs text-slate-500"></p>
+                <p id="ledger-status" class="hidden text-sm" role="status" aria-live="polite"></p>
                 <div class="overflow-x-auto border border-slate-200 rounded-xl">
                     <table class="w-full min-w-[850px] text-sm text-left">
                         <thead class="bg-slate-900 text-white"><tr><th class="px-4 py-3"><input id="select-all-invoices" type="checkbox" onchange="toggleAllVisibleInvoices(this.checked)" aria-label="Select all visible invoices"></th><th class="px-4 py-3">Invoice No.</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Client</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">State</th><th class="px-4 py-3 text-right">Revenue</th><th class="px-4 py-3 text-right">GST</th><th class="px-4 py-3">Actions</th></tr></thead>
@@ -658,7 +659,8 @@
                 <td class="px-4 py-3 text-right font-medium">${formatRupees(invoice.totalAmount)}</td>
                 <td class="px-4 py-3 text-right text-slate-600">${formatRupees(invoice.totalGst)}</td>
                 <td class="px-4 py-3 whitespace-nowrap">
-                    <button type="button" data-action="edit" data-invoice-index="${invoices.indexOf(invoice)}" class="text-emerald-700 hover:text-emerald-900 font-semibold">Edit</button>
+                    <button type="button" data-action="edit" data-invoice-index="${invoices.indexOf(invoice)}" class="text-emerald-700 hover:text-emerald-900 font-semibold mr-3">Edit</button>
+                    <button type="button" data-action="delete" data-invoice-index="${invoices.indexOf(invoice)}" class="text-rose-600 hover:text-rose-800 font-semibold">Delete</button>
                 </td>
             </tr>`).join('');
             const allVisibleSelected = rows.every(invoice => selectedInvoiceNumbers.has(normalizedInvoiceNumber(invoice.invNo)));
@@ -670,6 +672,12 @@
             const status = document.getElementById('invoice-form-status');
             status.textContent = message;
             status.classList.remove('hidden');
+            status.className = `text-sm ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
+        }
+
+        function setLedgerStatus(message, isError) {
+            const status = document.getElementById('ledger-status');
+            status.textContent = message;
             status.className = `text-sm ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
         }
 
@@ -692,6 +700,35 @@
             if (!invoice) return;
             if (button.dataset.action === 'edit') {
                 editInvoice(invoice);
+            } else if (button.dataset.action === 'delete') {
+                deleteInvoice(invoice, button);
+            }
+        }
+
+        async function deleteInvoice(invoice, button) {
+            if (!window.confirm(`Delete invoice ${invoice.invNo} for ${invoice.client}? This cannot be undone.`)) return;
+            button.disabled = true;
+            setLedgerStatus(`Deleting invoice ${invoice.invNo}…`, false);
+            try {
+                await postInvoiceAction({
+                    action: 'deleteInvoice',
+                    invNo: invoice.invNo,
+                    originalInvNo: invoice.invNo
+                });
+            } catch (error) {
+                console.error('Error deleting invoice:', error);
+                setLedgerStatus(`Unable to delete invoice ${invoice.invNo}: ${error.message}`, true);
+                button.disabled = false;
+                return;
+            }
+
+            selectedInvoiceNumbers.delete(normalizedInvoiceNumber(invoice.invNo));
+            try {
+                await fetchInvoices();
+                setLedgerStatus(`Invoice ${invoice.invNo} was deleted successfully.`, false);
+            } catch (error) {
+                console.error('Invoice deleted, but live data could not be refreshed:', error);
+                setLedgerStatus(`Invoice ${invoice.invNo} was deleted, but the live data refresh failed.`, true);
             }
         }
 
