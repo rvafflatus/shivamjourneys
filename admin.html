@@ -95,7 +95,7 @@
 
             <section id="tab-reports" class="hidden bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5 no-print">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div><h2 class="text-xl font-bold text-slate-900">Reports &amp; Ledger</h2><p class="text-sm text-slate-500">Search and filter historical invoices from Google Sheets.</p></div>
+                    <div><h2 class="text-xl font-bold text-slate-900">Reports &amp; Ledger</h2><p class="text-sm text-slate-500">Search and filter historical invoices from Google Sheets. Existing invoices can be edited but not deleted or regenerated.</p></div>
                     <button onclick="exportFilteredCsv()" class="bg-slate-900 hover:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold"><i class="fa-solid fa-download mr-2"></i>Export to CSV</button>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -162,7 +162,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Invoice No.</label>
-                        <input type="text" id="inv-no" value="SJ/2026/001" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm" oninput="updatePreview()">
+                        <input type="text" id="inv-no" value="SJ/2026/001" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm" oninput="updatePreview()">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Date</label>
@@ -627,8 +627,7 @@
                 <td class="px-4 py-3 text-right font-medium">${formatRupees(invoice.totalAmount)}</td>
                 <td class="px-4 py-3 text-right text-slate-600">${formatRupees(invoice.totalGst)}</td>
                 <td class="px-4 py-3 whitespace-nowrap">
-                    <button type="button" data-action="edit" data-invoice-index="${invoices.indexOf(invoice)}" class="text-emerald-700 hover:text-emerald-900 font-semibold mr-3">Edit</button>
-                    <button type="button" data-action="delete" data-invoice-index="${invoices.indexOf(invoice)}" class="text-rose-600 hover:text-rose-800 font-semibold">Delete</button>
+                    <button type="button" data-action="edit" data-invoice-index="${invoices.indexOf(invoice)}" class="text-emerald-700 hover:text-emerald-900 font-semibold">Edit</button>
                 </td>
             </tr>`).join('');
         }
@@ -652,8 +651,6 @@
             if (!invoice) return;
             if (button.dataset.action === 'edit') {
                 editInvoice(invoice);
-            } else if (button.dataset.action === 'delete') {
-                deleteInvoice(invoice);
             }
         }
 
@@ -740,29 +737,6 @@
             if (result && typeof result === 'object' &&
                 (result.status === 'error' || result.duplicate === true || result.success === false || result.error)) {
                 throw new Error(result.message || result.error || 'Apps Script rejected the invoice request.');
-            }
-        }
-
-        async function deleteInvoice(invoice) {
-            if (!window.confirm(`Delete invoice ${invoice.invNo} for ${invoice.client}? This cannot be undone.`)) return;
-            setLedgerStatus(`Deleting invoice ${invoice.invNo}…`, false);
-            try {
-                await postInvoiceAction({
-                    action: 'deleteInvoice',
-                    invNo: invoice.invNo,
-                    originalInvNo: invoice.invNo
-                });
-            } catch (error) {
-                console.error('Error deleting invoice:', error);
-                setLedgerStatus(`Unable to delete invoice ${invoice.invNo}: ${error.message}`, true);
-                return;
-            }
-            try {
-                await fetchInvoices();
-                setLedgerStatus(`Invoice ${invoice.invNo} was deleted successfully.`, false);
-            } catch (error) {
-                console.error('Invoice deleted, but live data could not be refreshed:', error);
-                setLedgerStatus(`Invoice ${invoice.invNo} was deleted, but the live data refresh failed.`, true);
             }
         }
 
@@ -900,8 +874,12 @@
             }
             const invNo = document.getElementById('inv-no').value.trim();
             document.getElementById('inv-no').value = invNo;
+            if (!invNo) {
+                setInvoiceFormStatus('Please enter an invoice number.', true);
+                return;
+            }
             if (invoiceNumberAlreadyExists(invNo)) {
-                setInvoiceFormStatus('Invoice number already exists. Please use a unique invoice number.', true);
+                setInvoiceFormStatus('Invoice number already exists. Open it from Reports and use Edit instead of creating another invoice.', true);
                 return;
             }
             const date = document.getElementById('inv-date').value;
