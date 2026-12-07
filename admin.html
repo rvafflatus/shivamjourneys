@@ -911,6 +911,50 @@
             document.getElementById('service-notification').classList.add('hidden');
         }
 
+        async function printSelectedInvoices() {
+            const selected = invoices.filter(invoice => selectedInvoiceNumbers.has(normalizedInvoiceNumber(invoice.invNo)));
+            if (!selected.length) {
+                document.getElementById('ledger-count').textContent = 'Select at least one invoice to print.';
+                return;
+            }
+
+            const container = document.getElementById('multiple-invoice-printable');
+            container.innerHTML = selected.map(invoice => {
+                const typeKey = invoiceTypeKey(invoice.type);
+                const heading = typeKey === 'b2b' ? 'B2B Tax Invoice' : (typeKey === 'commission' ? 'Commission Invoice' : 'Tax Invoice');
+                const billedLabel = typeKey === 'b2b' ? 'Billed To (B2B):' : (typeKey === 'commission' ? 'Billed To (Supplier):' : 'Billed To:');
+                const subtotal = invoice.items.reduce((sum, item) => sum + parseAmount(item.amount), 0);
+                const rows = invoice.items.map(item => {
+                    const service = services.find(entry => normalizedKey(entry.name) === normalizedKey(item.service));
+                    const hsn = service ? service.hsn : '--';
+                    const description = item.desc || item.service || 'Service';
+                    return `<tr><td class="p-3 font-medium">${escapeHtml(description)}</td><td class="p-3">${escapeHtml(hsn)}</td><td class="p-3 text-right">${parseAmount(item.taxRate)}%</td><td class="p-3 text-right font-semibold">₹${parseAmount(item.amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td></tr>`;
+                }).join('');
+                const isRajasthan = normalizedKey(invoice.customerState) === 'rajasthan';
+                const taxRows = isRajasthan
+                    ? `<div class="flex justify-between"><span>CGST (Central GST):</span><span>₹${parseAmount(invoice.totalCgst).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span></div><div class="flex justify-between"><span>SGST (State GST):</span><span>₹${parseAmount(invoice.totalSgst).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span></div>`
+                    : `<div class="flex justify-between"><span>IGST (Integrated GST):</span><span>₹${parseAmount(invoice.totalIgst).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span></div>`;
+                return `
+                    <section class="print-invoice bg-white p-8 sm:p-12" style="min-height: 260mm;">
+                        <div class="flex justify-between items-start border-b pb-6">
+                            <div><h2 class="text-2xl font-black">SHIVAM JOURNEYS, INDIA</h2><p class="text-xs mt-1">1st Floor, Diamond Plaza, Sector - 5, Hiran Magri</p><p class="text-xs">Udaipur - 313002, Rajasthan (State: 08)</p><p class="text-xs font-semibold mt-1">GSTIN: 08ACJPL1717G1ZP</p></div>
+                            <div class="text-right"><h3 class="text-xl font-bold uppercase text-emerald-700">${heading}</h3><p class="text-xs mt-1"><strong>Invoice No:</strong> ${escapeHtml(invoice.invNo)}</p><p class="text-xs"><strong>Date:</strong> ${escapeHtml(invoice.date)}</p></div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border text-xs mt-6 space-y-1"><p class="text-slate-400 font-semibold uppercase">${billedLabel}</p><p class="text-base font-bold">${escapeHtml(invoice.client)}</p><p>${escapeHtml(invoice.customerAddress)}, State: ${escapeHtml(invoice.customerState)}</p></div>
+                        <table class="w-full text-left border-collapse text-xs mt-6"><thead><tr class="bg-slate-900 text-white"><th class="p-3">Description of Service</th><th class="p-3">HSN/SAC</th><th class="p-3 text-right">Tax Rate</th><th class="p-3 text-right">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+                        <div class="flex justify-end pt-4 border-t mt-6"><div class="w-80 space-y-2 text-xs"><div class="flex justify-between"><span>Taxable Value:</span><span>₹${subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span></div><div class="space-y-1 border-y py-1">${taxRows}</div><div class="flex justify-between"><span>Already Received:</span><span>₹${parseAmount(invoice.received).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span></div><div class="flex justify-between text-sm font-bold border-t pt-2"><span>Total Receivable:</span><span class="text-emerald-600">₹${parseAmount(invoice.totalAmount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span></div></div></div>
+                        <div class="grid grid-cols-2 gap-8 pt-8 border-t mt-8 text-xs"><div><p class="font-bold mb-1">Bank Details (IDFC FIRST Bank):</p><p>Bank Name: IDFC FIRST Bank</p><p>A/C Name: SHIVAM JOURNEYS INDIA</p><p>A/C No: 10308744368 | IFSC: IDFB0042564</p></div><div class="text-right flex flex-col items-end"><p class="font-bold mb-2">For, SHIVAM JOURNEYS INDIA</p><img src="assets/seal.jpg" alt="Company Seal" class="w-20 h-20 object-contain opacity-70" style="mix-blend-mode: multiply;"><p class="border-t border-slate-300 pt-1 mt-2">Authorized Signatory</p></div></div>
+                    </section>`;
+            }).join('');
+
+            container.classList.remove('hidden');
+            document.getElementById('invoice-printable').classList.add('hidden');
+            await new Promise(resolve => setTimeout(resolve, 50));
+            window.print();
+            container.classList.add('hidden');
+            document.getElementById('invoice-printable').classList.remove('hidden');
+        }
+
         async function printInvoice() {
             const invNo = document.getElementById('inv-no').value.trim();
             try {
