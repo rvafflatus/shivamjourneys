@@ -327,12 +327,6 @@ body.tours-page {
     box-shadow: 0 5px 22px rgba(11, 25, 44, 0.08);
 }
 
-.trekking-page .trekking-logo {
-    display: block;
-    width: clamp(9.5rem, 17vw, 13rem);
-    height: 3.25rem;
-}
-
 .trekking-page header nav a {
     color: var(--royal-navy);
 }
@@ -416,10 +410,6 @@ body.tours-page {
         margin-top: 0.9rem;
     }
 
-    .trekking-page .trekking-logo {
-        width: clamp(8.5rem, 42vw, 11rem);
-        height: 2.8rem;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
