@@ -7,38 +7,48 @@
     <meta name="description" content="Explore India's best trekking expeditions with dynamic gallery views, expert guides, safety guidelines, and instant WhatsApp booking.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d' },
-                        accent: { 500: '#f59e0b', 600: '#d97706' }
+                        brand: { 50: '#f4ede2', 100: '#eadcc6', 600: '#c59b4b', 700: '#a77d35', 800: '#0b192c', 900: '#081321' },
+                        accent: { 500: '#d4af37', 600: '#b88e2d' }
                     }
                 }
             }
         }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+<body class="trekking-page bg-slate-50 text-slate-800 font-sans antialiased">
 
     <!-- Header / Navigation -->
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex justify-between items-center">
-            <div>
-                <a href="index.html" class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                    <i class="fa-solid fa-mountain-sun text-brand-600"></i> SHIVAM JOURNEYS
-                </a>
-                <p class="text-xs text-slate-500">Udaipur, Rajasthan</p>
-            </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex justify-between items-center gap-4">
+            <a href="index.html" class="trekking-brand flex items-center shrink-0" aria-label="Shivam Journeys home">
+                <img src="assets/images/shivam-journeys-logo.jpeg" alt="Shivam Journeys India" class="trekking-logo object-contain">
+            </a>
             <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-700">
                 <a href="index.html" class="hover:text-brand-600 transition-colors">Home</a>
                 <a href="tours.html" class="hover:text-brand-600 transition-colors">Tour Packages</a>
                 <a href="trekking.html" class="text-brand-600 font-bold">Trekking Expeditions</a>
             </nav>
-            <a href="#inquiry-form" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-brand-600/20 transition-all hover:-translate-y-0.5">
+            <a href="#inquiry-form" class="hidden md:inline-flex items-center bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-brand-600/20 transition-all hover:-translate-y-0.5">
                 <i class="fa-brands fa-whatsapp mr-1.5 text-base"></i> Book a Trek
             </a>
+            <button id="trek-mobile-menu-btn" class="md:hidden text-slate-700 p-2 rounded-lg hover:bg-slate-100" type="button" aria-controls="trek-mobile-menu" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+        <nav id="trek-mobile-menu" class="trek-mobile-menu hidden md:hidden px-5 pb-4 space-y-2" aria-label="Mobile navigation">
+            <a href="index.html" class="block py-2">Home</a>
+            <a href="tours.html" class="block py-2">Tour Packages</a>
+            <a href="trekking.html" class="block py-2">Trekking Expeditions</a>
+            <a href="#inquiry-form" class="block text-center bg-brand-600 text-white py-2.5 rounded-xl font-semibold">Book a Trek</a>
         </div>
     </header>
 
@@ -46,13 +56,13 @@
     <section class="relative bg-slate-950 text-white py-28 px-4 sm:px-8 overflow-hidden flex items-center justify-center min-h-[500px]">
         <div id="hero-slider" class="absolute inset-0 z-0">
             <div class="hero-slide absolute inset-0 opacity-100 transition-opacity duration-1000">
-                <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=80" alt="Chadar Trek" class="w-full h-full object-cover object-center scale-105">
+                <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85" alt="Chadar Trek" class="w-full h-full object-cover object-center scale-105" onerror="this.hidden = true">
             </div>
             <div class="hero-slide absolute inset-0 opacity-0 transition-opacity duration-1000">
-                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=80" alt="Hampta Pass" class="w-full h-full object-cover object-center scale-105">
+                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85" alt="Hampta Pass" class="w-full h-full object-cover object-center scale-105" onerror="this.hidden = true">
             </div>
             <div class="hero-slide absolute inset-0 opacity-0 transition-opacity duration-1000">
-                <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=80" alt="Kashmir Lakes" class="w-full h-full object-cover object-center scale-105">
+                <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=85" alt="Kashmir Lakes" class="w-full h-full object-cover object-center scale-105" onerror="this.hidden = true">
             </div>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
         </div>
@@ -86,7 +96,7 @@
             <!-- Trek 1: Chadar Trek -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80" alt="Chadar Trek Ladakh" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=85" alt="Chadar Trek Ladakh" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Ladakh Region</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -102,7 +112,7 @@
             <!-- Trek 2: Hampta Pass -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80" alt="Hampta Pass Trek" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85" alt="Hampta Pass Trek" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Himachal Pradesh</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -118,7 +128,7 @@
             <!-- Trek 3: Kashmir Great Lakes -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80" alt="Kashmir Great Lakes Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=85" alt="Kashmir Great Lakes Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Jammu & Kashmir</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -134,7 +144,7 @@
             <!-- Trek 4: Valley of Flowers -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80" alt="Valley of Flowers Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1600&q=85" alt="Valley of Flowers Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Uttarakhand</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -150,7 +160,7 @@
             <!-- Trek 5: Roopkund -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80" alt="Roopkund Trek Uttarakhand" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1600&q=85" alt="Roopkund Trek Uttarakhand" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Uttarakhand</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -166,7 +176,7 @@
             <!-- Trek 6: Sandakphu -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80" alt="Sandakphu Trek West Bengal" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=85" alt="Sandakphu Trek West Bengal" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">West Bengal</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -182,7 +192,7 @@
             <!-- Trek 7: Har Ki Dun -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80" alt="Har Ki Dun Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1600&q=85" alt="Har Ki Dun Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Uttarakhand</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -198,7 +208,7 @@
             <!-- Trek 8: Kedartal -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=1200&q=80" alt="Kedartal Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=85" alt="Kedartal Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Uttarakhand</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -214,7 +224,7 @@
             <!-- Trek 9: Tarsar Marsar -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80" alt="Tarsar Marsar Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=85" alt="Tarsar Marsar Trek" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Jammu & Kashmir</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -230,7 +240,7 @@
             <!-- Trek 10: Meesapulimala -->
             <article class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
                 <div class="h-72 overflow-hidden relative">
-                    <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=80" alt="Meesapulimala Trek Kerala" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=1600&q=85" alt="Meesapulimala Trek Kerala" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.hidden = true">
                     <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-xl">Kerala</div>
                 </div>
                 <div class="p-8 space-y-4">
@@ -355,6 +365,20 @@
         setInterval(nextSlide, 4000);
 
         // WhatsApp Inquiry
+        const mobileMenuButton = document.getElementById('trek-mobile-menu-btn');
+        const mobileMenuPanel = document.getElementById('trek-mobile-menu');
+        mobileMenuButton.addEventListener('click', () => {
+            const isExpanded = mobileMenuButton.getAttribute('aria-expanded') === 'true';
+            mobileMenuButton.setAttribute('aria-expanded', String(!isExpanded));
+            mobileMenuPanel.classList.toggle('hidden', isExpanded);
+        });
+        mobileMenuPanel.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenuPanel.classList.add('hidden');
+                mobileMenuButton.setAttribute('aria-expanded', 'false');
+            });
+        });
+
         function sendToWhatsApp() {
             const name = document.getElementById('wa-name').value.trim();
             const phone = document.getElementById('wa-phone').value.trim();

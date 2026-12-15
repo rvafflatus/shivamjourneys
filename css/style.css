@@ -1,0 +1,431 @@
+:root {
+    --parchment: #faf6ef;
+    --parchment-deep: #f4ede2;
+    --royal-navy: #0b192c;
+    --antique-gold: #c59b4b;
+    --temple-gold: #d4af37;
+    --sandstone: #a96843;
+    --ink: #263345;
+}
+
+body.home-page,
+body.trekking-page {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body.tours-page {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.tours-page .grid > div > div:first-child,
+.trekking-page article > div:first-child,
+.trekking-page .hero-slide {
+    background: linear-gradient(135deg, #ddcfb6, #f5ede0 55%, #c9ab7a);
+}
+
+.home-page *,
+.trekking-page * {
+    scroll-margin-top: 6rem;
+}
+
+.home-page h1,
+.home-page h2,
+.home-page h3,
+.home-page h4,
+.trekking-page h1,
+.trekking-page h2,
+.trekking-page h3,
+.trekking-page h4 {
+    font-family: 'Playfair Display', Georgia, serif;
+}
+
+.home-page a,
+.home-page button,
+.trekking-page a,
+.trekking-page button {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.home-page > div:first-child {
+    background: var(--royal-navy);
+    color: #f4ede2;
+    border-color: rgba(212, 175, 55, 0.35);
+}
+
+.home-page > div:first-child a:hover,
+.home-page > div:first-child i {
+    color: var(--temple-gold);
+}
+
+.home-page header {
+    background: rgba(250, 246, 239, 0.97);
+    border-color: rgba(197, 155, 75, 0.4);
+    box-shadow: 0 5px 22px rgba(11, 25, 44, 0.08);
+}
+
+.home-page .home-logo {
+    height: 3.25rem;
+    max-width: min(13rem, 38vw);
+}
+
+.home-page header nav a,
+.home-page #mobile-menu a {
+    color: var(--royal-navy);
+}
+
+.home-page header nav a:hover,
+.home-page #mobile-menu a:hover {
+    color: var(--sandstone);
+}
+
+.home-page #mobile-menu {
+    background: var(--parchment);
+    border-color: rgba(197, 155, 75, 0.4);
+}
+
+.home-page #home {
+    min-height: 640px;
+    background: var(--royal-navy);
+}
+
+.home-page #home .hero-fallback,
+.home-page #home .hero-video {
+    filter: saturate(0.82) sepia(0.16);
+}
+
+.home-page #home .hero-fallback {
+    opacity: 0.88;
+}
+
+.home-page #home .hero-video {
+    opacity: 0.82;
+}
+
+.home-page #home > div:first-child > div:last-child {
+    background:
+        linear-gradient(180deg, rgba(11, 25, 44, 0.38), rgba(11, 25, 44, 0.64) 56%, rgba(8, 19, 33, 0.94)),
+        linear-gradient(115deg, rgba(169, 104, 67, 0.18), transparent 44%, rgba(197, 155, 75, 0.24));
+}
+
+.home-page #home h1 {
+    color: #fffaf0;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.home-page #home h1 span,
+.home-page #home .text-brand-300,
+.home-page #home .text-brand-400 {
+    color: var(--temple-gold);
+}
+
+.home-page #home > div:nth-child(2) > span {
+    background: rgba(11, 25, 44, 0.72);
+    border-color: rgba(212, 175, 55, 0.7);
+    color: #f4d988;
+}
+
+.home-page #home > div:nth-child(2) p {
+    color: #f4ede2;
+}
+
+.home-page #home > div:nth-child(2) a:first-child,
+.home-page #contact form button {
+    background: var(--antique-gold);
+    color: var(--royal-navy);
+}
+
+.home-page #home > div:nth-child(2) a:first-child:hover,
+.home-page #contact form button:hover {
+    background: var(--temple-gold);
+    transform: translateY(-2px);
+}
+
+.home-page #home > div:nth-child(2) a:nth-child(2) {
+    border-color: rgba(212, 175, 55, 0.65);
+    color: #fffaf0;
+}
+
+.home-page #home > div:nth-child(2) a:nth-child(3) {
+    background: #176b48;
+}
+
+.home-page #services {
+    padding-top: 5.5rem;
+    padding-bottom: 6rem;
+}
+
+.home-page #services > div:first-child > span,
+.home-page #contact > div > div:first-child > span {
+    background: var(--parchment-deep);
+    color: #805c27;
+    border-color: rgba(197, 155, 75, 0.45);
+}
+
+.home-page #services h2,
+.home-page #contact h2 {
+    color: var(--royal-navy);
+}
+
+.home-page #services h2::after,
+.home-page #contact h2::after {
+    content: '';
+    display: block;
+    width: 5.5rem;
+    height: 2px;
+    margin: 1.1rem auto 0;
+    background: linear-gradient(90deg, transparent, var(--antique-gold), var(--temple-gold), var(--antique-gold), transparent);
+}
+
+.home-page #contact h2::after {
+    margin-left: 0;
+    background: linear-gradient(90deg, var(--temple-gold), var(--antique-gold), transparent);
+}
+
+.home-page #services > div:first-child p,
+.home-page #services .grid > div p {
+    color: #6c6b66;
+}
+
+.home-page #services .grid > div {
+    position: relative;
+    border: 1px solid rgba(169, 104, 67, 0.22);
+    border-top: 3px solid var(--antique-gold);
+    border-radius: 0.85rem;
+    background: #fffdf8;
+    box-shadow: 0 8px 26px rgba(11, 25, 44, 0.06);
+}
+
+.home-page #services .grid > div:hover {
+    border-color: rgba(197, 155, 75, 0.7);
+    box-shadow: 0 18px 38px rgba(11, 25, 44, 0.13);
+}
+
+.home-page #services .grid > div > div:first-child {
+    background: linear-gradient(135deg, #ddcfb6, #f5ede0 55%, #c9ab7a);
+}
+
+.home-page #services .grid > div h3 {
+    color: var(--royal-navy);
+    font-weight: 600;
+}
+
+.home-page #services .grid > div a {
+    color: #8d672a;
+}
+
+.home-page #services .grid > div a:hover {
+    color: var(--sandstone);
+}
+
+.home-page #contact {
+    position: relative;
+    overflow: hidden;
+    background: var(--royal-navy);
+    color: var(--parchment);
+}
+
+.home-page #contact > div > div:first-child > span {
+    background: rgba(197, 155, 75, 0.12);
+    color: #efd994;
+    border-color: rgba(212, 175, 55, 0.45);
+}
+
+.home-page #contact h2 {
+    color: #fffaf0;
+}
+
+.home-page #contact > div > div:first-child > p {
+    color: #e2d9c8;
+}
+
+.home-page #contact > div > div:first-child > div > div > div:first-child {
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--temple-gold);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+}
+
+.home-page #contact > div > div:first-child > div > div > div:last-child span {
+    color: #c9c1b4;
+}
+
+.home-page #contact > div > div:first-child > div > div > div:last-child a,
+.home-page #contact > div > div:first-child > div > div > div:last-child > span {
+    color: #fffaf0;
+}
+
+.home-page #contact > div > div:first-child > div > div > div:last-child a:hover {
+    color: var(--temple-gold);
+}
+
+.home-page #contact form {
+    border: 1px solid rgba(212, 175, 55, 0.6);
+    border-radius: 1rem;
+    background: var(--parchment);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.28);
+}
+
+.home-page #contact form h3 {
+    color: var(--royal-navy);
+}
+
+.home-page #contact form label {
+    color: #66573e;
+}
+
+.home-page #contact form input,
+.home-page #contact form select {
+    background: #fffdf8;
+    border-color: #dfd1b9;
+    color: var(--royal-navy);
+}
+
+.home-page #contact form input:focus,
+.home-page #contact form select:focus {
+    border-color: var(--antique-gold);
+    box-shadow: 0 0 0 3px rgba(197, 155, 75, 0.18);
+}
+
+.home-page #contact form button {
+    background: #176b48;
+    color: white;
+}
+
+.home-page #contact form button:hover {
+    background: #0f5639;
+}
+
+.home-page footer {
+    background: #081321;
+    border-color: rgba(212, 175, 55, 0.34);
+    color: #d4ccbd;
+}
+
+.home-page footer h4,
+.home-page footer .text-white {
+    color: #f0d47a;
+}
+
+.home-page footer .text-brand-500 {
+    color: var(--temple-gold);
+}
+
+.home-page footer .footer-logo {
+    max-width: 13rem;
+    height: auto;
+}
+
+.home-page footer > div:last-child {
+    border-color: rgba(212, 175, 55, 0.26);
+}
+
+.trekking-page header {
+    background: rgba(250, 246, 239, 0.97);
+    border-color: rgba(197, 155, 75, 0.4);
+    box-shadow: 0 5px 22px rgba(11, 25, 44, 0.08);
+}
+
+.trekking-page .trekking-logo {
+    display: block;
+    width: clamp(9.5rem, 17vw, 13rem);
+    height: 3.25rem;
+}
+
+.trekking-page header nav a {
+    color: var(--royal-navy);
+}
+
+.trekking-page header nav a:hover,
+.trekking-page .trek-mobile-menu a:hover {
+    color: var(--sandstone);
+}
+
+.trekking-page .trek-mobile-menu {
+    background: var(--parchment);
+    border-top: 1px solid rgba(197, 155, 75, 0.35);
+    color: var(--royal-navy);
+}
+
+.trekking-page .trek-mobile-menu a {
+    color: var(--royal-navy);
+}
+
+.trekking-page footer {
+    background: #081321;
+    border-color: rgba(212, 175, 55, 0.34);
+}
+
+.trekking-page footer h4,
+.trekking-page footer .text-white {
+    color: #f0d47a;
+}
+
+.trekking-page footer .text-brand-500 {
+    color: var(--temple-gold);
+}
+
+@media (max-width: 767px) {
+    .home-page > div:first-child > div > div:first-child {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .home-page > div:first-child > div > div:first-child a,
+    .home-page > div:first-child > div > div:last-child > span {
+        font-size: 0.68rem;
+        white-space: nowrap;
+    }
+
+    .home-page > div:first-child > div > div:last-child {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 0.75rem;
+    }
+
+    .home-page .home-logo {
+        height: 2.8rem;
+        max-width: 42vw;
+    }
+
+    .home-page #home {
+        min-height: 590px;
+    }
+
+    .home-page #home > div:nth-child(2) {
+        padding-top: 4rem;
+        padding-bottom: 4rem;
+    }
+
+    .home-page #home > div:nth-child(2) h1 {
+        font-size: clamp(2.4rem, 11vw, 3.5rem);
+    }
+
+    .home-page #home > div:nth-child(2) > div {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .home-page #home > div:nth-child(2) > div a {
+        width: 100%;
+    }
+
+    .home-page #services h2::after {
+        margin-top: 0.9rem;
+    }
+
+    .trekking-page .trekking-logo {
+        width: clamp(8.5rem, 42vw, 11rem);
+        height: 2.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page *,
+    .trekking-page * {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
