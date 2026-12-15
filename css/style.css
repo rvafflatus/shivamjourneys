@@ -16,13 +16,216 @@ body.trekking-page {
 }
 
 body.tours-page {
+    background: var(--parchment);
+    color: var(--ink);
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.tours-page .grid > div > div:first-child,
+.tours-page h1,
+.tours-page h2,
+.tours-page h3,
+.tours-page h4 {
+    font-family: 'Playfair Display', Georgia, serif;
+}
+
+.tours-page a,
+.tours-page button {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.tours-page > div:first-child {
+    background: var(--royal-navy);
+    color: var(--parchment-deep);
+    border-color: rgba(212, 175, 55, 0.35);
+}
+
+.tours-page > div:first-child i {
+    color: var(--temple-gold);
+}
+
+.tours-page header {
+    background: rgba(250, 246, 239, 0.97);
+    border-color: rgba(197, 155, 75, 0.4);
+    box-shadow: 0 5px 22px rgba(11, 25, 44, 0.08);
+}
+
+.tours-page header nav a {
+    color: var(--royal-navy);
+}
+
+.tours-page header nav a:hover,
+.tours-page #mobile-menu a:hover {
+    color: var(--sandstone);
+}
+
+.tours-page #mobile-menu {
+    background: var(--parchment);
+    border-color: rgba(197, 155, 75, 0.4);
+}
+
+.tours-page #mobile-menu a {
+    color: var(--royal-navy);
+}
+
+.tour-showcase {
+    min-height: 31rem;
+    background-color: var(--royal-navy);
+}
+
+.tour-showcase-poster,
+.tour-showcase-video {
+    filter: saturate(0.82) sepia(0.16);
+}
+
+.tour-showcase-video {
+    opacity: 0.82;
+}
+
+.tour-showcase-overlay {
+    background:
+        linear-gradient(180deg, rgba(11, 25, 44, 0.42), rgba(11, 25, 44, 0.62) 55%, rgba(8, 19, 33, 0.94)),
+        linear-gradient(115deg, rgba(169, 104, 67, 0.2), transparent 44%, rgba(197, 155, 75, 0.25));
+}
+
+.tour-showcase h1 {
+    color: #fffaf0;
+    line-height: 1.15;
+    text-shadow: 0 3px 22px rgba(0, 0, 0, 0.28);
+}
+
+.tour-showcase-kicker {
+    border: 1px solid rgba(212, 175, 55, 0.64);
+    background: rgba(11, 25, 44, 0.64);
+    color: #f0d47a;
+}
+
+.tour-showcase-primary {
+    background: var(--antique-gold);
+    color: var(--royal-navy);
+}
+
+.tour-showcase-primary:hover {
+    background: var(--temple-gold);
+    transform: translateY(-2px);
+}
+
+.tour-showcase-secondary {
+    border: 1px solid rgba(240, 212, 122, 0.7);
+    background: rgba(11, 25, 44, 0.32);
+    color: #fffaf0;
+}
+
+.tour-showcase-secondary:hover {
+    background: rgba(197, 155, 75, 0.2);
+    border-color: var(--temple-gold);
+    transform: translateY(-2px);
+}
+
+.tour-destinations {
+    background: var(--parchment);
+}
+
+.tour-international {
+    background: var(--parchment-deep);
+}
+
+.tour-destinations h2,
+.tour-international h2 {
+    color: var(--royal-navy);
+}
+
+.tour-destinations h2::after,
+.tour-international h2::after {
+    content: '';
+    display: block;
+    width: 5rem;
+    height: 2px;
+    margin-top: 0.85rem;
+    background: linear-gradient(90deg, var(--temple-gold), var(--antique-gold), transparent);
+}
+
+.tour-destinations > div:first-child > span,
+.tour-international > div > div:first-child > span {
+    border: 1px solid rgba(197, 155, 75, 0.38);
+    background: #f4ede2;
+    color: #805c27;
+}
+
+.tours-page .tour-destinations .grid > div,
+.tours-page .tour-international .grid > div {
+    border-color: rgba(169, 104, 67, 0.24);
+    border-top: 3px solid var(--antique-gold);
+    border-radius: 0.9rem;
+    background: #fffdf8;
+    box-shadow: 0 8px 26px rgba(11, 25, 44, 0.07);
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.tours-page .tour-destinations .grid > div:hover,
+.tours-page .tour-international .grid > div:hover {
+    transform: translateY(-5px);
+    border-color: rgba(197, 155, 75, 0.7);
+    box-shadow: 0 18px 38px rgba(11, 25, 44, 0.14);
+}
+
+.tours-page .tour-destinations .grid > div > div:first-child,
+.tours-page .tour-international .grid > div > div:first-child,
 .trekking-page article > div:first-child,
 .trekking-page .hero-slide {
     background: linear-gradient(135deg, #ddcfb6, #f5ede0 55%, #c9ab7a);
+}
+
+.tours-page .tour-destinations .grid > div h3,
+.tours-page .tour-international .grid > div h3 {
+    color: var(--royal-navy);
+    font-weight: 600;
+}
+
+.tours-page .tour-destinations .grid > div p,
+.tours-page .tour-international .grid > div p {
+    color: #6c6b66;
+}
+
+.tours-page .tour-destinations .grid > div .text-brand-600,
+.tours-page .tour-international .grid > div .text-brand-600 {
+    color: #8d672a;
+}
+
+.tours-page .tour-destinations .grid > div a,
+.tours-page .tour-international .grid > div a {
+    border: 1px solid rgba(197, 155, 75, 0.35);
+    background: #f4ede2;
+    color: #765520;
+}
+
+.tours-page .tour-destinations .grid > div a:hover,
+.tours-page .tour-international .grid > div a:hover {
+    background: var(--antique-gold);
+    color: var(--royal-navy);
+}
+
+.tours-page footer {
+    background: var(--royal-navy);
+    border-color: rgba(212, 175, 55, 0.38);
+    color: #d4ccbd;
+}
+
+.tours-page footer h4,
+.tours-page footer .text-white {
+    color: #f0d47a;
+}
+
+.tours-page footer .text-brand-500 {
+    color: var(--temple-gold);
+}
+
+.tours-page footer > div:last-child {
+    border-color: rgba(212, 175, 55, 0.28);
+    color: #b7ad9c;
+}
+
+.tours-page footer a:hover {
+    color: var(--temple-gold);
 }
 
 .home-page *,

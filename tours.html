@@ -7,14 +7,17 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d' },
-                        accent: { 500: '#f59e0b', 600: '#d97706' }
+                        brand: { 50: '#f4ede2', 100: '#eadcc6', 600: '#c59b4b', 700: '#a77d35', 800: '#0b192c', 900: '#081321' },
+                        accent: { 500: '#d4af37', 600: '#b88e2d' }
                     }
                 }
             }
@@ -82,13 +85,33 @@
     </header>
 
     <!-- Page Header -->
-    <section class="bg-slate-900 text-white py-16 px-4 text-center">
-        <h1 class="text-3xl sm:text-5xl font-extrabold mb-4">Domestic & International Tour Packages</h1>
-        <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base">Explore our handpicked holiday destinations designed for unforgettable experiences, comfort, and luxury.</p>
+    <section id="packages-showcase" class="tour-showcase relative min-h-[440px] sm:min-h-[500px] flex items-center justify-center overflow-hidden bg-slate-900 text-white px-4 py-20 text-center">
+        <div class="absolute inset-0">
+            <img class="tour-showcase-poster absolute inset-0 w-full h-full object-cover" src="https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=2000&q=85" alt="" aria-hidden="true" onerror="this.hidden = true">
+            <video class="tour-showcase-video absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=2000&q=85" aria-hidden="true">
+                <source src="https://assets.mixkit.co/videos/50267/50267-720.mp4" type="video/mp4" onerror="this.parentElement.style.display = 'none'">
+            </video>
+            <div class="tour-showcase-overlay absolute inset-0"></div>
+        </div>
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <span class="tour-showcase-kicker inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] mb-5">
+                <i class="fa-solid fa-compass"></i> Curated Journeys from Udaipur
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-semibold mb-5">Domestic &amp; International Tour Packages</h1>
+            <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-lg leading-relaxed">Explore handpicked journeys shaped around extraordinary landscapes, warm hospitality, and the timeless spirit of travel.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 mt-8">
+                <a href="#domestic-tours" class="tour-showcase-primary inline-flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold">
+                    <i class="fa-solid fa-map-location-dot"></i> Explore Destinations
+                </a>
+                <a href="index.html#contact" class="tour-showcase-secondary inline-flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold">
+                    <i class="fa-solid fa-headset"></i> Enquire Now
+                </a>
+            </div>
+        </div>
     </section>
 
     <!-- Domestic Tours Section -->
-    <section class="py-16 px-4 sm:px-8 max-w-7xl mx-auto">
+    <section id="domestic-tours" class="tour-destinations py-16 px-4 sm:px-8 max-w-7xl mx-auto">
         <div class="mb-10">
             <span class="text-brand-600 font-semibold text-sm uppercase tracking-wider bg-brand-50 px-3 py-1 rounded-full">Incredible India</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Popular Domestic Tours</h2>
@@ -154,7 +177,7 @@
     </section>
 
     <!-- International Tours Section -->
-    <section class="py-16 bg-slate-100 px-4 sm:px-8">
+    <section class="tour-international py-16 px-4 sm:px-8">
         <div class="max-w-7xl mx-auto">
             <div class="mb-10">
                 <span class="text-accent-600 font-semibold text-sm uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full">Global Destinations</span>
