@@ -74,23 +74,28 @@ body.tours-page {
 
 .tour-showcase-poster,
 .tour-showcase-video {
-    filter: saturate(0.82) sepia(0.16);
+    filter: contrast(1.08) saturate(1.2) brightness(1.03);
 }
 
 .tour-showcase-video {
-    opacity: 0.82;
+    opacity: 1;
 }
 
 .tour-showcase-overlay {
     background:
-        linear-gradient(180deg, rgba(11, 25, 44, 0.42), rgba(11, 25, 44, 0.62) 55%, rgba(8, 19, 33, 0.94)),
-        linear-gradient(115deg, rgba(169, 104, 67, 0.2), transparent 44%, rgba(197, 155, 75, 0.25));
+        linear-gradient(180deg, rgba(11, 25, 44, 0.08), rgba(11, 25, 44, 0.1) 42%, rgba(11, 25, 44, 0.7)),
+        radial-gradient(ellipse at center, rgba(11, 25, 44, 0) 38%, rgba(11, 25, 44, 0.24) 100%),
+        linear-gradient(110deg, rgba(11, 25, 44, 0.12), rgba(197, 155, 75, 0.06) 58%, rgba(11, 25, 44, 0.16));
 }
 
 .tour-showcase h1 {
     color: #fffaf0;
     line-height: 1.15;
     text-shadow: 0 3px 22px rgba(0, 0, 0, 0.28);
+}
+
+.tour-showcase p {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
 }
 
 .tour-showcase-kicker {
