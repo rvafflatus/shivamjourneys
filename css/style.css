@@ -295,27 +295,29 @@ body.tours-page {
 
 .home-page #home .hero-fallback,
 .home-page #home .hero-video {
-    filter: saturate(0.82) sepia(0.16);
+    filter: contrast(1.08) saturate(1.18) brightness(1.02);
 }
 
 .home-page #home .hero-fallback {
-    opacity: 0.88;
+    opacity: 1;
 }
 
 .home-page #home .hero-video {
-    opacity: 0.82;
+    opacity: 1;
 }
 
 .home-page #home > div:first-child > div:last-child {
     background:
-        linear-gradient(180deg, rgba(11, 25, 44, 0.38), rgba(11, 25, 44, 0.64) 56%, rgba(8, 19, 33, 0.94)),
-        linear-gradient(115deg, rgba(169, 104, 67, 0.18), transparent 44%, rgba(197, 155, 75, 0.24));
+        linear-gradient(180deg, rgba(11, 25, 44, 0.08), rgba(11, 25, 44, 0.1) 46%, rgba(11, 25, 44, 0.58)),
+        radial-gradient(ellipse at center, rgba(11, 25, 44, 0) 48%, rgba(11, 25, 44, 0.24) 100%),
+        linear-gradient(110deg, rgba(11, 25, 44, 0.16), rgba(197, 155, 75, 0.08) 58%, rgba(11, 25, 44, 0.18));
 }
 
 .home-page #home h1 {
     color: #fffaf0;
     font-weight: 600;
     letter-spacing: -0.025em;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.36);
 }
 
 .home-page #home h1 span,
@@ -332,6 +334,7 @@ body.tours-page {
 
 .home-page #home > div:nth-child(2) p {
     color: #f4ede2;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
 }
 
 .home-page #home > div:nth-child(2) a:first-child,
